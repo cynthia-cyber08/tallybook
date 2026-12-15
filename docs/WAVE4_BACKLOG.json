@@ -826,5 +826,26 @@
     ],
     "good_first_issue": true,
     "entry_point": "internal/store/requests.go"
+  },
+  {
+    "title": "test(workspace): make the 38 Example functions that never execute assert their output",
+    "complexity": "medium",
+    "area": "workspace",
+    "description": "38 Example functions carry no `// Output:` directive and no comment saying why, so `go test` compiles them but never runs them. Give each one an asserted output, or an explicit comment stating why its output cannot be asserted.",
+    "why": "`go test` only *executes* an example that has an `// Output:` (or `// Unordered output:`) comment; without one it is type-checked and then discarded. A sweep of every `_test.go` in the tree finds **41** examples with no output directive, of which only **3** carry a comment explaining the omission \u2014 leaving **38** that silently do nothing. Ten of them are in internal/stellar/channel_test.go, which is exactly why `go tool cover -func` reports 0.0% for the one-way-channel bindings despite examples appearing to exercise them. Wave 2 filed these as documentation work and its own acceptance criteria required either an asserted output or a stated reason; neither is present, so the examples read as verified behaviour while verifying nothing.",
+    "criteria": [
+      "Every Example function in the tree either has an `// Output:`/`// Unordered output:` comment or a comment stating why output is not asserted",
+      "A test or CI step fails the build if a new Example is added with neither, so this cannot regress",
+      "`go test ./...` passes with the asserted outputs matching exactly",
+      "Coverage of internal/stellar/channel.go is reported before and after in the PR description",
+      "No example is deleted, and no `// Output:` comment is removed to make a test pass"
+    ],
+    "guidance": [
+      "internal/store/requests_test.go's ExampleRequestStore shows the accepted form for the 'cannot assert' case \u2014 it says which dependency is absent and why. Follow it rather than inventing a new wording.",
+      "The ten examples in internal/stellar/channel_test.go call a live testnet URL. They must not start making real network calls when an output directive makes them run \u2014 point them at a recorded response under testdata/stellar/ per CLAUDE.md \u00a78, or document why they stay unasserted.",
+      "Examples needing Postgres should say so explicitly; the repository already skips those tests when Docker is absent, and scripts/test-ci.sh fails CI on a skipped test.",
+      "This overlaps the one-way-channel coverage issue but is not the same work: that one adds tests, this one makes the existing examples actually run."
+    ],
+    "entry_point": "internal/stellar/channel_test.go"
   }
 ]
