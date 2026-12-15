@@ -1,0 +1,1865 @@
+[
+  {
+    "title": "test(anchor): cover the anchor ticker loop",
+    "complexity": "medium",
+    "area": "anchor",
+    "description": "anchor.Run at internal/anchor/anchor.go:215 measures 0% coverage. Cover the loop itself: that it ticks on the configured interval, that it honours context cancellation, and that an error from one iteration does not stop the loop.",
+    "why": "`go tool cover -func` reports **0.0%** for Run at internal/anchor/anchor.go:215. This is the loop that actually drives the component in production \u2014 every other function in the package is reached only because Run calls it. CLAUDE.md \u00a78 requires every I/O function to take a context and honour cancellation; nothing currently proves this one does, so a daemon that ignores shutdown, or that dies on the first transient error instead of continuing, would ship unnoticed.",
+    "criteria": [
+      "Run at internal/anchor/anchor.go:215 reports non-zero coverage",
+      "A test asserts Run returns when its context is cancelled, rather than blocking",
+      "A test asserts an error from one iteration is logged and the loop continues to the next tick",
+      "The test injects a short interval rather than waiting on the production one, and does not sleep for real time it does not need"
+    ],
+    "guidance": [
+      "Drive the loop with a short interval and a cancellable context; assert on the number of iterations observed, not on wall-clock timing.",
+      "CLAUDE.md \u00a78 forbids `fmt.Println` and bare `log` \u2014 if you assert on log output, capture the `slog` handler rather than stdout.",
+      "Do not change Run's behaviour to make it testable without saying so in the PR; this is a test-only change."
+    ],
+    "entry_point": "internal/anchor/anchor.go"
+  },
+  {
+    "title": "test(indexer): cover the indexer ticker loop",
+    "complexity": "medium",
+    "area": "indexer",
+    "description": "indexer.Run at internal/indexer/ingest.go:423 measures 0% coverage. Cover the loop itself: that it ticks on the configured interval, that it honours context cancellation, and that an error from one iteration does not stop the loop.",
+    "why": "`go tool cover -func` reports **0.0%** for Run at internal/indexer/ingest.go:423. This is the loop that actually drives the component in production \u2014 every other function in the package is reached only because Run calls it. CLAUDE.md \u00a78 requires every I/O function to take a context and honour cancellation; nothing currently proves this one does, so a daemon that ignores shutdown, or that dies on the first transient error instead of continuing, would ship unnoticed.",
+    "criteria": [
+      "Run at internal/indexer/ingest.go:423 reports non-zero coverage",
+      "A test asserts Run returns when its context is cancelled, rather than blocking",
+      "A test asserts an error from one iteration is logged and the loop continues to the next tick",
+      "The test injects a short interval rather than waiting on the production one, and does not sleep for real time it does not need"
+    ],
+    "guidance": [
+      "Drive the loop with a short interval and a cancellable context; assert on the number of iterations observed, not on wall-clock timing.",
+      "CLAUDE.md \u00a78 forbids `fmt.Println` and bare `log` \u2014 if you assert on log output, capture the `slog` handler rather than stdout.",
+      "Do not change Run's behaviour to make it testable without saying so in the PR; this is a test-only change."
+    ],
+    "entry_point": "internal/indexer/ingest.go"
+  },
+  {
+    "title": "test(meter): cover the meter ticker loop",
+    "complexity": "medium",
+    "area": "meter",
+    "description": "meter.Run at internal/meter/period.go:355 measures 0% coverage. Cover the loop itself: that it ticks on the configured interval, that it honours context cancellation, and that an error from one iteration does not stop the loop.",
+    "why": "`go tool cover -func` reports **0.0%** for Run at internal/meter/period.go:355. This is the loop that actually drives the component in production \u2014 every other function in the package is reached only because Run calls it. CLAUDE.md \u00a78 requires every I/O function to take a context and honour cancellation; nothing currently proves this one does, so a daemon that ignores shutdown, or that dies on the first transient error instead of continuing, would ship unnoticed.",
+    "criteria": [
+      "Run at internal/meter/period.go:355 reports non-zero coverage",
+      "A test asserts Run returns when its context is cancelled, rather than blocking",
+      "A test asserts an error from one iteration is logged and the loop continues to the next tick",
+      "The test injects a short interval rather than waiting on the production one, and does not sleep for real time it does not need"
+    ],
+    "guidance": [
+      "Drive the loop with a short interval and a cancellable context; assert on the number of iterations observed, not on wall-clock timing.",
+      "CLAUDE.md \u00a78 forbids `fmt.Println` and bare `log` \u2014 if you assert on log output, capture the `slog` handler rather than stdout.",
+      "Do not change Run's behaviour to make it testable without saying so in the PR; this is a test-only change."
+    ],
+    "entry_point": "internal/meter/period.go"
+  },
+  {
+    "title": "test(pricebook): cover the pricebook ticker loop",
+    "complexity": "medium",
+    "area": "pricebook",
+    "description": "pricebook.Run at internal/pricebook/pricebook.go:239 measures 0% coverage. Cover the loop itself: that it ticks on the configured interval, that it honours context cancellation, and that an error from one iteration does not stop the loop.",
+    "why": "`go tool cover -func` reports **0.0%** for Run at internal/pricebook/pricebook.go:239. This is the loop that actually drives the component in production \u2014 every other function in the package is reached only because Run calls it. CLAUDE.md \u00a78 requires every I/O function to take a context and honour cancellation; nothing currently proves this one does, so a daemon that ignores shutdown, or that dies on the first transient error instead of continuing, would ship unnoticed.",
+    "criteria": [
+      "Run at internal/pricebook/pricebook.go:239 reports non-zero coverage",
+      "A test asserts Run returns when its context is cancelled, rather than blocking",
+      "A test asserts an error from one iteration is logged and the loop continues to the next tick",
+      "The test injects a short interval rather than waiting on the production one, and does not sleep for real time it does not need"
+    ],
+    "guidance": [
+      "Drive the loop with a short interval and a cancellable context; assert on the number of iterations observed, not on wall-clock timing.",
+      "CLAUDE.md \u00a78 forbids `fmt.Println` and bare `log` \u2014 if you assert on log output, capture the `slog` handler rather than stdout.",
+      "Do not change Run's behaviour to make it testable without saying so in the PR; this is a test-only change."
+    ],
+    "entry_point": "internal/pricebook/pricebook.go"
+  },
+  {
+    "title": "test(settle): cover the settle ticker loop",
+    "complexity": "medium",
+    "area": "settle",
+    "description": "settle.Run at internal/settle/daemon.go:184 measures 0% coverage. Cover the loop itself: that it ticks on the configured interval, that it honours context cancellation, and that an error from one iteration does not stop the loop.",
+    "why": "`go tool cover -func` reports **0.0%** for Run at internal/settle/daemon.go:184. This is the loop that actually drives the component in production \u2014 every other function in the package is reached only because Run calls it. CLAUDE.md \u00a78 requires every I/O function to take a context and honour cancellation; nothing currently proves this one does, so a daemon that ignores shutdown, or that dies on the first transient error instead of continuing, would ship unnoticed.",
+    "criteria": [
+      "Run at internal/settle/daemon.go:184 reports non-zero coverage",
+      "A test asserts Run returns when its context is cancelled, rather than blocking",
+      "A test asserts an error from one iteration is logged and the loop continues to the next tick",
+      "The test injects a short interval rather than waiting on the production one, and does not sleep for real time it does not need"
+    ],
+    "guidance": [
+      "Drive the loop with a short interval and a cancellable context; assert on the number of iterations observed, not on wall-clock timing.",
+      "CLAUDE.md \u00a78 forbids `fmt.Println` and bare `log` \u2014 if you assert on log output, capture the `slog` handler rather than stdout.",
+      "Do not change Run's behaviour to make it testable without saying so in the PR; this is a test-only change."
+    ],
+    "entry_point": "internal/settle/daemon.go"
+  },
+  {
+    "title": "test(collector): cover the untested branches of CurrentLedger",
+    "complexity": "low",
+    "area": "workspace",
+    "description": "CurrentLedger at cmd/collector/main.go:241 measures 0% coverage \u2014 no test reaches it at all. Add tests covering its success path and each error path it can return.",
+    "why": "`go tool cover -func` reports **0.0%** for this exported function at cmd/collector/main.go:241. Nothing in the suite executes it, so neither its success path nor any error it returns is pinned. CLAUDE.md \u00a78 is explicit that every error path is tested, not just happy paths.",
+    "criteria": [
+      "CurrentLedger at cmd/collector/main.go:241 reports materially higher coverage, and the before and after numbers appear in the PR description",
+      "Every error return in the function is exercised by a test that asserts the error, matching sentinels with `errors.Is` where the package defines one",
+      "Tests are table-driven with subtests via `t.Run`, per CLAUDE.md \u00a78"
+    ],
+    "guidance": [
+      "Read the function's doc comment first \u2014 this repository records design decisions there, and several error paths exist for reasons the comment explains.",
+      "Run `go test ./cmd/collector/ -coverprofile=cover.out && go tool cover -func=cover.out | grep CurrentLedger` to see the number move.",
+      "Mock only the Soroban RPC boundary, with recorded responses under `testdata/`, per CLAUDE.md \u00a78 \u2014 no live network call."
+    ],
+    "entry_point": "cmd/collector/main.go"
+  },
+  {
+    "title": "test(settler): cover the untested branches of CurrentLedger",
+    "complexity": "low",
+    "area": "workspace",
+    "description": "CurrentLedger at cmd/settler/main.go:163 measures 0% coverage \u2014 no test reaches it at all. Add tests covering its success path and each error path it can return.",
+    "why": "`go tool cover -func` reports **0.0%** for this exported function at cmd/settler/main.go:163. Nothing in the suite executes it, so neither its success path nor any error it returns is pinned. CLAUDE.md \u00a78 is explicit that every error path is tested, not just happy paths.",
+    "criteria": [
+      "CurrentLedger at cmd/settler/main.go:163 reports materially higher coverage, and the before and after numbers appear in the PR description",
+      "Every error return in the function is exercised by a test that asserts the error, matching sentinels with `errors.Is` where the package defines one",
+      "Tests are table-driven with subtests via `t.Run`, per CLAUDE.md \u00a78"
+    ],
+    "guidance": [
+      "Read the function's doc comment first \u2014 this repository records design decisions there, and several error paths exist for reasons the comment explains.",
+      "Run `go test ./cmd/settler/ -coverprofile=cover.out && go tool cover -func=cover.out | grep CurrentLedger` to see the number move.",
+      "Mock only the Soroban RPC boundary, with recorded responses under `testdata/`, per CLAUDE.md \u00a78 \u2014 no live network call."
+    ],
+    "entry_point": "cmd/settler/main.go"
+  },
+  {
+    "title": "test(meter): cover the untested branches of BilledAmount",
+    "complexity": "low",
+    "area": "meter",
+    "description": "BilledAmount at internal/meter/anchor.go:336 measures 0% coverage \u2014 no test reaches it at all. Add tests covering its success path and each error path it can return.",
+    "why": "`go tool cover -func` reports **0.0%** for this exported function at internal/meter/anchor.go:336. Nothing in the suite executes it, so neither its success path nor any error it returns is pinned. CLAUDE.md \u00a78 is explicit that every error path is tested, not just happy paths.",
+    "criteria": [
+      "BilledAmount at internal/meter/anchor.go:336 reports materially higher coverage, and the before and after numbers appear in the PR description",
+      "Every error return in the function is exercised by a test that asserts the error, matching sentinels with `errors.Is` where the package defines one",
+      "Tests are table-driven with subtests via `t.Run`, per CLAUDE.md \u00a78"
+    ],
+    "guidance": [
+      "Read the function's doc comment first \u2014 this repository records design decisions there, and several error paths exist for reasons the comment explains.",
+      "Run `go test ./internal/meter/ -coverprofile=cover.out && go tool cover -func=cover.out | grep BilledAmount` to see the number move.",
+      "This package's tests need Postgres (`docker compose up -d postgres`). `scripts/test-ci.sh` fails CI on a skipped test, so a test that silently skips is not a fix."
+    ],
+    "entry_point": "internal/meter/anchor.go"
+  },
+  {
+    "title": "test(meter): cover the untested branches of DueForAnchoring",
+    "complexity": "low",
+    "area": "meter",
+    "description": "DueForAnchoring at internal/meter/anchor.go:390 measures 0% coverage \u2014 no test reaches it at all. Add tests covering its success path and each error path it can return.",
+    "why": "`go tool cover -func` reports **0.0%** for this exported function at internal/meter/anchor.go:390. Nothing in the suite executes it, so neither its success path nor any error it returns is pinned. CLAUDE.md \u00a78 is explicit that every error path is tested, not just happy paths.",
+    "criteria": [
+      "DueForAnchoring at internal/meter/anchor.go:390 reports materially higher coverage, and the before and after numbers appear in the PR description",
+      "Every error return in the function is exercised by a test that asserts the error, matching sentinels with `errors.Is` where the package defines one",
+      "Tests are table-driven with subtests via `t.Run`, per CLAUDE.md \u00a78"
+    ],
+    "guidance": [
+      "Read the function's doc comment first \u2014 this repository records design decisions there, and several error paths exist for reasons the comment explains.",
+      "Run `go test ./internal/meter/ -coverprofile=cover.out && go tool cover -func=cover.out | grep DueForAnchoring` to see the number move.",
+      "This package's tests need Postgres (`docker compose up -d postgres`). `scripts/test-ci.sh` fails CI on a skipped test, so a test that silently skips is not a fix."
+    ],
+    "entry_point": "internal/meter/anchor.go"
+  },
+  {
+    "title": "test(meter): cover the untested branches of UnresolvedAttempts",
+    "complexity": "low",
+    "area": "meter",
+    "description": "UnresolvedAttempts at internal/meter/anchor.go:429 measures 0% coverage \u2014 no test reaches it at all. Add tests covering its success path and each error path it can return.",
+    "why": "`go tool cover -func` reports **0.0%** for this exported function at internal/meter/anchor.go:429. Nothing in the suite executes it, so neither its success path nor any error it returns is pinned. CLAUDE.md \u00a78 is explicit that every error path is tested, not just happy paths.",
+    "criteria": [
+      "UnresolvedAttempts at internal/meter/anchor.go:429 reports materially higher coverage, and the before and after numbers appear in the PR description",
+      "Every error return in the function is exercised by a test that asserts the error, matching sentinels with `errors.Is` where the package defines one",
+      "Tests are table-driven with subtests via `t.Run`, per CLAUDE.md \u00a78"
+    ],
+    "guidance": [
+      "Read the function's doc comment first \u2014 this repository records design decisions there, and several error paths exist for reasons the comment explains.",
+      "Run `go test ./internal/meter/ -coverprofile=cover.out && go tool cover -func=cover.out | grep UnresolvedAttempts` to see the number move.",
+      "This package's tests need Postgres (`docker compose up -d postgres`). `scripts/test-ci.sh` fails CI on a skipped test, so a test that silently skips is not a fix."
+    ],
+    "entry_point": "internal/meter/anchor.go"
+  },
+  {
+    "title": "test(pricebook): cover the untested branches of TTL",
+    "complexity": "low",
+    "area": "pricebook",
+    "description": "TTL at internal/pricebook/pricebook.go:182 measures 0% coverage \u2014 no test reaches it at all. Add tests covering its success path and each error path it can return.",
+    "why": "`go tool cover -func` reports **0.0%** for this exported function at internal/pricebook/pricebook.go:182. Nothing in the suite executes it, so neither its success path nor any error it returns is pinned. CLAUDE.md \u00a78 is explicit that every error path is tested, not just happy paths.",
+    "criteria": [
+      "TTL at internal/pricebook/pricebook.go:182 reports materially higher coverage, and the before and after numbers appear in the PR description",
+      "Every error return in the function is exercised by a test that asserts the error, matching sentinels with `errors.Is` where the package defines one",
+      "Tests are table-driven with subtests via `t.Run`, per CLAUDE.md \u00a78"
+    ],
+    "guidance": [
+      "Read the function's doc comment first \u2014 this repository records design decisions there, and several error paths exist for reasons the comment explains.",
+      "Run `go test ./internal/pricebook/ -coverprofile=cover.out && go tool cover -func=cover.out | grep TTL` to see the number move.",
+      "Mock only the Soroban RPC boundary, with recorded responses under `testdata/`, per CLAUDE.md \u00a78 \u2014 no live network call."
+    ],
+    "entry_point": "internal/pricebook/pricebook.go"
+  },
+  {
+    "title": "test(pricebook): cover the untested branches of operators",
+    "complexity": "low",
+    "area": "pricebook",
+    "description": "operators at internal/pricebook/pricebook.go:258 measures 0% coverage \u2014 no test reaches it at all. Add tests covering its success path and each error path it can return.",
+    "why": "`go tool cover -func` reports **0.0%** for this unexported function at internal/pricebook/pricebook.go:258. Nothing in the suite executes it, so neither its success path nor any error it returns is pinned. CLAUDE.md \u00a78 is explicit that every error path is tested, not just happy paths.",
+    "criteria": [
+      "operators at internal/pricebook/pricebook.go:258 reports materially higher coverage, and the before and after numbers appear in the PR description",
+      "Every error return in the function is exercised by a test that asserts the error, matching sentinels with `errors.Is` where the package defines one",
+      "Tests are table-driven with subtests via `t.Run`, per CLAUDE.md \u00a78"
+    ],
+    "guidance": [
+      "Read the function's doc comment first \u2014 this repository records design decisions there, and several error paths exist for reasons the comment explains.",
+      "Run `go test ./internal/pricebook/ -coverprofile=cover.out && go tool cover -func=cover.out | grep operators` to see the number move.",
+      "Mock only the Soroban RPC boundary, with recorded responses under `testdata/`, per CLAUDE.md \u00a78 \u2014 no live network call."
+    ],
+    "entry_point": "internal/pricebook/pricebook.go"
+  },
+  {
+    "title": "test(settle): cover the untested branches of defaultJitter",
+    "complexity": "low",
+    "area": "settle",
+    "description": "defaultJitter at internal/settle/retry.go:80 measures 0% coverage \u2014 no test reaches it at all. Add tests covering its success path and each error path it can return.",
+    "why": "`go tool cover -func` reports **0.0%** for this unexported function at internal/settle/retry.go:80. Nothing in the suite executes it, so neither its success path nor any error it returns is pinned. CLAUDE.md \u00a78 is explicit that every error path is tested, not just happy paths.",
+    "criteria": [
+      "defaultJitter at internal/settle/retry.go:80 reports materially higher coverage, and the before and after numbers appear in the PR description",
+      "Every error return in the function is exercised by a test that asserts the error, matching sentinels with `errors.Is` where the package defines one",
+      "Tests are table-driven with subtests via `t.Run`, per CLAUDE.md \u00a78"
+    ],
+    "guidance": [
+      "Read the function's doc comment first \u2014 this repository records design decisions there, and several error paths exist for reasons the comment explains.",
+      "Run `go test ./internal/settle/ -coverprofile=cover.out && go tool cover -func=cover.out | grep defaultJitter` to see the number move.",
+      "This package's tests need Postgres (`docker compose up -d postgres`). `scripts/test-ci.sh` fails CI on a skipped test, so a test that silently skips is not a fix."
+    ],
+    "entry_point": "internal/settle/retry.go"
+  },
+  {
+    "title": "test(settle): cover the untested branches of realSleep",
+    "complexity": "low",
+    "area": "settle",
+    "description": "realSleep at internal/settle/retry.go:88 measures 0% coverage \u2014 no test reaches it at all. Add tests covering its success path and each error path it can return.",
+    "why": "`go tool cover -func` reports **0.0%** for this unexported function at internal/settle/retry.go:88. Nothing in the suite executes it, so neither its success path nor any error it returns is pinned. CLAUDE.md \u00a78 is explicit that every error path is tested, not just happy paths.",
+    "criteria": [
+      "realSleep at internal/settle/retry.go:88 reports materially higher coverage, and the before and after numbers appear in the PR description",
+      "Every error return in the function is exercised by a test that asserts the error, matching sentinels with `errors.Is` where the package defines one",
+      "Tests are table-driven with subtests via `t.Run`, per CLAUDE.md \u00a78"
+    ],
+    "guidance": [
+      "Read the function's doc comment first \u2014 this repository records design decisions there, and several error paths exist for reasons the comment explains.",
+      "Run `go test ./internal/settle/ -coverprofile=cover.out && go tool cover -func=cover.out | grep realSleep` to see the number move.",
+      "This package's tests need Postgres (`docker compose up -d postgres`). `scripts/test-ci.sh` fails CI on a skipped test, so a test that silently skips is not a fix."
+    ],
+    "entry_point": "internal/settle/retry.go"
+  },
+  {
+    "title": "test(stellar): cover the untested branches of ExtendStatementTTL",
+    "complexity": "low",
+    "area": "stellar",
+    "description": "ExtendStatementTTL at internal/stellar/registry.go:264 measures 0% coverage \u2014 no test reaches it at all. Add tests covering its success path and each error path it can return.",
+    "why": "`go tool cover -func` reports **0.0%** for this exported function at internal/stellar/registry.go:264. Nothing in the suite executes it, so neither its success path nor any error it returns is pinned. CLAUDE.md \u00a78 is explicit that every error path is tested, not just happy paths.",
+    "criteria": [
+      "ExtendStatementTTL at internal/stellar/registry.go:264 reports materially higher coverage, and the before and after numbers appear in the PR description",
+      "Every error return in the function is exercised by a test that asserts the error, matching sentinels with `errors.Is` where the package defines one",
+      "Tests are table-driven with subtests via `t.Run`, per CLAUDE.md \u00a78"
+    ],
+    "guidance": [
+      "Read the function's doc comment first \u2014 this repository records design decisions there, and several error paths exist for reasons the comment explains.",
+      "Run `go test ./internal/stellar/ -coverprofile=cover.out && go tool cover -func=cover.out | grep ExtendStatementTTL` to see the number move.",
+      "Mock only the Soroban RPC boundary, with recorded responses under `testdata/`, per CLAUDE.md \u00a78 \u2014 no live network call."
+    ],
+    "entry_point": "internal/stellar/registry.go",
+    "good_first_issue": true
+  },
+  {
+    "title": "test(meter): cover the untested branches of recordAttempt",
+    "complexity": "low",
+    "area": "meter",
+    "description": "recordAttempt at internal/meter/anchor.go:273 measures 33.3% coverage. Cover the branches no test reaches \u2014 in this package that is almost always the error returns.",
+    "why": "`go tool cover -func` reports **33.3%** for this unexported function at internal/meter/anchor.go:273. The uncovered statements are the branches a test never drives, which in this repository are overwhelmingly the error returns \u2014 exactly what CLAUDE.md \u00a78 requires be tested: \u201cEvery error path tested, not just happy paths.\u201d",
+    "criteria": [
+      "recordAttempt at internal/meter/anchor.go:273 reports materially higher coverage, and the before and after numbers appear in the PR description",
+      "Every error return in the function is exercised by a test that asserts the error, matching sentinels with `errors.Is` where the package defines one",
+      "Tests are table-driven with subtests via `t.Run`, per CLAUDE.md \u00a78",
+      "No existing test is weakened or deleted to raise the number"
+    ],
+    "guidance": [
+      "Read the function's doc comment first \u2014 this repository records design decisions there, and several error paths exist for reasons the comment explains.",
+      "Run `go test ./internal/meter/ -coverprofile=cover.out && go tool cover -func=cover.out | grep recordAttempt` to see the number move.",
+      "This package's tests need Postgres (`docker compose up -d postgres`). `scripts/test-ci.sh` fails CI on a skipped test, so a test that silently skips is not a fix."
+    ],
+    "entry_point": "internal/meter/anchor.go"
+  },
+  {
+    "title": "test(meter): cover the untested branches of openPeriod",
+    "complexity": "low",
+    "area": "meter",
+    "description": "openPeriod at internal/meter/period.go:83 measures 33.3% coverage. Cover the branches no test reaches \u2014 in this package that is almost always the error returns.",
+    "why": "`go tool cover -func` reports **33.3%** for this unexported function at internal/meter/period.go:83. The uncovered statements are the branches a test never drives, which in this repository are overwhelmingly the error returns \u2014 exactly what CLAUDE.md \u00a78 requires be tested: \u201cEvery error path tested, not just happy paths.\u201d",
+    "criteria": [
+      "openPeriod at internal/meter/period.go:83 reports materially higher coverage, and the before and after numbers appear in the PR description",
+      "Every error return in the function is exercised by a test that asserts the error, matching sentinels with `errors.Is` where the package defines one",
+      "Tests are table-driven with subtests via `t.Run`, per CLAUDE.md \u00a78",
+      "No existing test is weakened or deleted to raise the number"
+    ],
+    "guidance": [
+      "Read the function's doc comment first \u2014 this repository records design decisions there, and several error paths exist for reasons the comment explains.",
+      "Run `go test ./internal/meter/ -coverprofile=cover.out && go tool cover -func=cover.out | grep openPeriod` to see the number move.",
+      "This package's tests need Postgres (`docker compose up -d postgres`). `scripts/test-ci.sh` fails CI on a skipped test, so a test that silently skips is not a fix."
+    ],
+    "entry_point": "internal/meter/period.go"
+  },
+  {
+    "title": "test(stellar): cover the untested branches of decodeOptionalAddress",
+    "complexity": "low",
+    "area": "stellar",
+    "description": "decodeOptionalAddress at internal/stellar/registry.go:386 measures 33.3% coverage. Cover the branches no test reaches \u2014 in this package that is almost always the error returns.",
+    "why": "`go tool cover -func` reports **33.3%** for this unexported function at internal/stellar/registry.go:386. The uncovered statements are the branches a test never drives, which in this repository are overwhelmingly the error returns \u2014 exactly what CLAUDE.md \u00a78 requires be tested: \u201cEvery error path tested, not just happy paths.\u201d",
+    "criteria": [
+      "decodeOptionalAddress at internal/stellar/registry.go:386 reports materially higher coverage, and the before and after numbers appear in the PR description",
+      "Every error return in the function is exercised by a test that asserts the error, matching sentinels with `errors.Is` where the package defines one",
+      "Tests are table-driven with subtests via `t.Run`, per CLAUDE.md \u00a78",
+      "No existing test is weakened or deleted to raise the number"
+    ],
+    "guidance": [
+      "Read the function's doc comment first \u2014 this repository records design decisions there, and several error paths exist for reasons the comment explains.",
+      "Run `go test ./internal/stellar/ -coverprofile=cover.out && go tool cover -func=cover.out | grep decodeOptionalAddress` to see the number move.",
+      "Mock only the Soroban RPC boundary, with recorded responses under `testdata/`, per CLAUDE.md \u00a78 \u2014 no live network call."
+    ],
+    "entry_point": "internal/stellar/registry.go",
+    "good_first_issue": true
+  },
+  {
+    "title": "test(config): cover the untested branches of parseLogLevel",
+    "complexity": "low",
+    "area": "config",
+    "description": "parseLogLevel at internal/config/config.go:559 measures 50% coverage. Cover the branches no test reaches \u2014 in this package that is almost always the error returns.",
+    "why": "`go tool cover -func` reports **50%** for this unexported function at internal/config/config.go:559. The uncovered statements are the branches a test never drives, which in this repository are overwhelmingly the error returns \u2014 exactly what CLAUDE.md \u00a78 requires be tested: \u201cEvery error path tested, not just happy paths.\u201d",
+    "criteria": [
+      "parseLogLevel at internal/config/config.go:559 reports materially higher coverage, and the before and after numbers appear in the PR description",
+      "Every error return in the function is exercised by a test that asserts the error, matching sentinels with `errors.Is` where the package defines one",
+      "Tests are table-driven with subtests via `t.Run`, per CLAUDE.md \u00a78",
+      "No existing test is weakened or deleted to raise the number"
+    ],
+    "guidance": [
+      "Read the function's doc comment first \u2014 this repository records design decisions there, and several error paths exist for reasons the comment explains.",
+      "Run `go test ./internal/config/ -coverprofile=cover.out && go tool cover -func=cover.out | grep parseLogLevel` to see the number move.",
+      "Mock only the Soroban RPC boundary, with recorded responses under `testdata/`, per CLAUDE.md \u00a78 \u2014 no live network call."
+    ],
+    "entry_point": "internal/config/config.go",
+    "good_first_issue": true
+  },
+  {
+    "title": "test(stellar): cover the untested branches of pollTransaction",
+    "complexity": "low",
+    "area": "stellar",
+    "description": "pollTransaction at internal/stellar/invoke.go:645 measures 54.5% coverage. Cover the branches no test reaches \u2014 in this package that is almost always the error returns.",
+    "why": "`go tool cover -func` reports **54.5%** for this unexported function at internal/stellar/invoke.go:645. The uncovered statements are the branches a test never drives, which in this repository are overwhelmingly the error returns \u2014 exactly what CLAUDE.md \u00a78 requires be tested: \u201cEvery error path tested, not just happy paths.\u201d",
+    "criteria": [
+      "pollTransaction at internal/stellar/invoke.go:645 reports materially higher coverage, and the before and after numbers appear in the PR description",
+      "Every error return in the function is exercised by a test that asserts the error, matching sentinels with `errors.Is` where the package defines one",
+      "Tests are table-driven with subtests via `t.Run`, per CLAUDE.md \u00a78",
+      "No existing test is weakened or deleted to raise the number"
+    ],
+    "guidance": [
+      "Read the function's doc comment first \u2014 this repository records design decisions there, and several error paths exist for reasons the comment explains.",
+      "Run `go test ./internal/stellar/ -coverprofile=cover.out && go tool cover -func=cover.out | grep pollTransaction` to see the number move.",
+      "Mock only the Soroban RPC boundary, with recorded responses under `testdata/`, per CLAUDE.md \u00a78 \u2014 no live network call."
+    ],
+    "entry_point": "internal/stellar/invoke.go",
+    "good_first_issue": true
+  },
+  {
+    "title": "test(stellar): cover the untested branches of decodeReturnValue",
+    "complexity": "low",
+    "area": "stellar",
+    "description": "decodeReturnValue at internal/stellar/invoke.go:626 measures 60% coverage. Cover the branches no test reaches \u2014 in this package that is almost always the error returns.",
+    "why": "`go tool cover -func` reports **60%** for this unexported function at internal/stellar/invoke.go:626. The uncovered statements are the branches a test never drives, which in this repository are overwhelmingly the error returns \u2014 exactly what CLAUDE.md \u00a78 requires be tested: \u201cEvery error path tested, not just happy paths.\u201d",
+    "criteria": [
+      "decodeReturnValue at internal/stellar/invoke.go:626 reports materially higher coverage, and the before and after numbers appear in the PR description",
+      "Every error return in the function is exercised by a test that asserts the error, matching sentinels with `errors.Is` where the package defines one",
+      "Tests are table-driven with subtests via `t.Run`, per CLAUDE.md \u00a78",
+      "No existing test is weakened or deleted to raise the number"
+    ],
+    "guidance": [
+      "Read the function's doc comment first \u2014 this repository records design decisions there, and several error paths exist for reasons the comment explains.",
+      "Run `go test ./internal/stellar/ -coverprofile=cover.out && go tool cover -func=cover.out | grep decodeReturnValue` to see the number move.",
+      "Mock only the Soroban RPC boundary, with recorded responses under `testdata/`, per CLAUDE.md \u00a78 \u2014 no live network call."
+    ],
+    "entry_point": "internal/stellar/invoke.go",
+    "good_first_issue": true
+  },
+  {
+    "title": "test(stellar): cover the untested branches of decodeDispute",
+    "complexity": "low",
+    "area": "stellar",
+    "description": "decodeDispute at internal/stellar/registry.go:561 measures 60.4% coverage. Cover the branches no test reaches \u2014 in this package that is almost always the error returns.",
+    "why": "`go tool cover -func` reports **60.4%** for this unexported function at internal/stellar/registry.go:561. The uncovered statements are the branches a test never drives, which in this repository are overwhelmingly the error returns \u2014 exactly what CLAUDE.md \u00a78 requires be tested: \u201cEvery error path tested, not just happy paths.\u201d",
+    "criteria": [
+      "decodeDispute at internal/stellar/registry.go:561 reports materially higher coverage, and the before and after numbers appear in the PR description",
+      "Every error return in the function is exercised by a test that asserts the error, matching sentinels with `errors.Is` where the package defines one",
+      "Tests are table-driven with subtests via `t.Run`, per CLAUDE.md \u00a78",
+      "No existing test is weakened or deleted to raise the number"
+    ],
+    "guidance": [
+      "Read the function's doc comment first \u2014 this repository records design decisions there, and several error paths exist for reasons the comment explains.",
+      "Run `go test ./internal/stellar/ -coverprofile=cover.out && go tool cover -func=cover.out | grep decodeDispute` to see the number move.",
+      "Mock only the Soroban RPC boundary, with recorded responses under `testdata/`, per CLAUDE.md \u00a78 \u2014 no live network call."
+    ],
+    "entry_point": "internal/stellar/registry.go",
+    "good_first_issue": true
+  },
+  {
+    "title": "test(stellar): cover the untested branches of authCredentialsAddressKey",
+    "complexity": "low",
+    "area": "stellar",
+    "description": "authCredentialsAddressKey at internal/stellar/invoke.go:326 measures 61.5% coverage. Cover the branches no test reaches \u2014 in this package that is almost always the error returns.",
+    "why": "`go tool cover -func` reports **61.5%** for this unexported function at internal/stellar/invoke.go:326. The uncovered statements are the branches a test never drives, which in this repository are overwhelmingly the error returns \u2014 exactly what CLAUDE.md \u00a78 requires be tested: \u201cEvery error path tested, not just happy paths.\u201d",
+    "criteria": [
+      "authCredentialsAddressKey at internal/stellar/invoke.go:326 reports materially higher coverage, and the before and after numbers appear in the PR description",
+      "Every error return in the function is exercised by a test that asserts the error, matching sentinels with `errors.Is` where the package defines one",
+      "Tests are table-driven with subtests via `t.Run`, per CLAUDE.md \u00a78",
+      "No existing test is weakened or deleted to raise the number"
+    ],
+    "guidance": [
+      "Read the function's doc comment first \u2014 this repository records design decisions there, and several error paths exist for reasons the comment explains.",
+      "Run `go test ./internal/stellar/ -coverprofile=cover.out && go tool cover -func=cover.out | grep authCredentialsAddressKey` to see the number move.",
+      "Mock only the Soroban RPC boundary, with recorded responses under `testdata/`, per CLAUDE.md \u00a78 \u2014 no live network call."
+    ],
+    "entry_point": "internal/stellar/invoke.go",
+    "good_first_issue": true
+  },
+  {
+    "title": "test(store): cover the untested branches of Migrate",
+    "complexity": "low",
+    "area": "store",
+    "description": "Migrate at internal/store/migrate.go:107 measures 65.7% coverage. Cover the branches no test reaches \u2014 in this package that is almost always the error returns.",
+    "why": "`go tool cover -func` reports **65.7%** for this exported function at internal/store/migrate.go:107. The uncovered statements are the branches a test never drives, which in this repository are overwhelmingly the error returns \u2014 exactly what CLAUDE.md \u00a78 requires be tested: \u201cEvery error path tested, not just happy paths.\u201d",
+    "criteria": [
+      "Migrate at internal/store/migrate.go:107 reports materially higher coverage, and the before and after numbers appear in the PR description",
+      "Every error return in the function is exercised by a test that asserts the error, matching sentinels with `errors.Is` where the package defines one",
+      "Tests are table-driven with subtests via `t.Run`, per CLAUDE.md \u00a78",
+      "No existing test is weakened or deleted to raise the number"
+    ],
+    "guidance": [
+      "Read the function's doc comment first \u2014 this repository records design decisions there, and several error paths exist for reasons the comment explains.",
+      "Run `go test ./internal/store/ -coverprofile=cover.out && go tool cover -func=cover.out | grep Migrate` to see the number move.",
+      "This package's tests need Postgres (`docker compose up -d postgres`). `scripts/test-ci.sh` fails CI on a skipped test, so a test that silently skips is not a fix."
+    ],
+    "entry_point": "internal/store/migrate.go"
+  },
+  {
+    "title": "test(config): cover the untested branches of String",
+    "complexity": "low",
+    "area": "config",
+    "description": "String at internal/config/config.go:171 measures 66.7% coverage. Cover the branches no test reaches \u2014 in this package that is almost always the error returns.",
+    "why": "`go tool cover -func` reports **66.7%** for this exported function at internal/config/config.go:171. The uncovered statements are the branches a test never drives, which in this repository are overwhelmingly the error returns \u2014 exactly what CLAUDE.md \u00a78 requires be tested: \u201cEvery error path tested, not just happy paths.\u201d",
+    "criteria": [
+      "String at internal/config/config.go:171 reports materially higher coverage, and the before and after numbers appear in the PR description",
+      "Every error return in the function is exercised by a test that asserts the error, matching sentinels with `errors.Is` where the package defines one",
+      "Tests are table-driven with subtests via `t.Run`, per CLAUDE.md \u00a78",
+      "No existing test is weakened or deleted to raise the number"
+    ],
+    "guidance": [
+      "Read the function's doc comment first \u2014 this repository records design decisions there, and several error paths exist for reasons the comment explains.",
+      "Run `go test ./internal/config/ -coverprofile=cover.out && go tool cover -func=cover.out | grep String` to see the number move.",
+      "Mock only the Soroban RPC boundary, with recorded responses under `testdata/`, per CLAUDE.md \u00a78 \u2014 no live network call."
+    ],
+    "entry_point": "internal/config/config.go",
+    "good_first_issue": true
+  },
+  {
+    "title": "test(meter): cover the untested branches of derefOrEmpty",
+    "complexity": "low",
+    "area": "meter",
+    "description": "derefOrEmpty at internal/meter/period.go:281 measures 66.7% coverage. Cover the branches no test reaches \u2014 in this package that is almost always the error returns.",
+    "why": "`go tool cover -func` reports **66.7%** for this unexported function at internal/meter/period.go:281. The uncovered statements are the branches a test never drives, which in this repository are overwhelmingly the error returns \u2014 exactly what CLAUDE.md \u00a78 requires be tested: \u201cEvery error path tested, not just happy paths.\u201d",
+    "criteria": [
+      "derefOrEmpty at internal/meter/period.go:281 reports materially higher coverage, and the before and after numbers appear in the PR description",
+      "Every error return in the function is exercised by a test that asserts the error, matching sentinels with `errors.Is` where the package defines one",
+      "Tests are table-driven with subtests via `t.Run`, per CLAUDE.md \u00a78",
+      "No existing test is weakened or deleted to raise the number"
+    ],
+    "guidance": [
+      "Read the function's doc comment first \u2014 this repository records design decisions there, and several error paths exist for reasons the comment explains.",
+      "Run `go test ./internal/meter/ -coverprofile=cover.out && go tool cover -func=cover.out | grep derefOrEmpty` to see the number move.",
+      "This package's tests need Postgres (`docker compose up -d postgres`). `scripts/test-ci.sh` fails CI on a skipped test, so a test that silently skips is not a fix."
+    ],
+    "entry_point": "internal/meter/period.go"
+  },
+  {
+    "title": "test(meter): cover the untested branches of CloseDuePeriods",
+    "complexity": "low",
+    "area": "meter",
+    "description": "CloseDuePeriods at internal/meter/period.go:306 measures 66.7% coverage. Cover the branches no test reaches \u2014 in this package that is almost always the error returns.",
+    "why": "`go tool cover -func` reports **66.7%** for this exported function at internal/meter/period.go:306. The uncovered statements are the branches a test never drives, which in this repository are overwhelmingly the error returns \u2014 exactly what CLAUDE.md \u00a78 requires be tested: \u201cEvery error path tested, not just happy paths.\u201d",
+    "criteria": [
+      "CloseDuePeriods at internal/meter/period.go:306 reports materially higher coverage, and the before and after numbers appear in the PR description",
+      "Every error return in the function is exercised by a test that asserts the error, matching sentinels with `errors.Is` where the package defines one",
+      "Tests are table-driven with subtests via `t.Run`, per CLAUDE.md \u00a78",
+      "No existing test is weakened or deleted to raise the number"
+    ],
+    "guidance": [
+      "Read the function's doc comment first \u2014 this repository records design decisions there, and several error paths exist for reasons the comment explains.",
+      "Run `go test ./internal/meter/ -coverprofile=cover.out && go tool cover -func=cover.out | grep CloseDuePeriods` to see the number move.",
+      "This package's tests need Postgres (`docker compose up -d postgres`). `scripts/test-ci.sh` fails CI on a skipped test, so a test that silently skips is not a fix."
+    ],
+    "entry_point": "internal/meter/period.go"
+  },
+  {
+    "title": "test(stellar): cover the untested branches of decodeUnitEnumVariant",
+    "complexity": "low",
+    "area": "stellar",
+    "description": "decodeUnitEnumVariant at internal/stellar/registry.go:349 measures 66.7% coverage. Cover the branches no test reaches \u2014 in this package that is almost always the error returns.",
+    "why": "`go tool cover -func` reports **66.7%** for this unexported function at internal/stellar/registry.go:349. The uncovered statements are the branches a test never drives, which in this repository are overwhelmingly the error returns \u2014 exactly what CLAUDE.md \u00a78 requires be tested: \u201cEvery error path tested, not just happy paths.\u201d",
+    "criteria": [
+      "decodeUnitEnumVariant at internal/stellar/registry.go:349 reports materially higher coverage, and the before and after numbers appear in the PR description",
+      "Every error return in the function is exercised by a test that asserts the error, matching sentinels with `errors.Is` where the package defines one",
+      "Tests are table-driven with subtests via `t.Run`, per CLAUDE.md \u00a78",
+      "No existing test is weakened or deleted to raise the number"
+    ],
+    "guidance": [
+      "Read the function's doc comment first \u2014 this repository records design decisions there, and several error paths exist for reasons the comment explains.",
+      "Run `go test ./internal/stellar/ -coverprofile=cover.out && go tool cover -func=cover.out | grep decodeUnitEnumVariant` to see the number move.",
+      "Mock only the Soroban RPC boundary, with recorded responses under `testdata/`, per CLAUDE.md \u00a78 \u2014 no live network call."
+    ],
+    "entry_point": "internal/stellar/registry.go",
+    "good_first_issue": true
+  },
+  {
+    "title": "test(stellar): cover the untested branches of scvOptionalAddress",
+    "complexity": "low",
+    "area": "stellar",
+    "description": "scvOptionalAddress at internal/stellar/registry.go:378 measures 66.7% coverage. Cover the branches no test reaches \u2014 in this package that is almost always the error returns.",
+    "why": "`go tool cover -func` reports **66.7%** for this unexported function at internal/stellar/registry.go:378. The uncovered statements are the branches a test never drives, which in this repository are overwhelmingly the error returns \u2014 exactly what CLAUDE.md \u00a78 requires be tested: \u201cEvery error path tested, not just happy paths.\u201d",
+    "criteria": [
+      "scvOptionalAddress at internal/stellar/registry.go:378 reports materially higher coverage, and the before and after numbers appear in the PR description",
+      "Every error return in the function is exercised by a test that asserts the error, matching sentinels with `errors.Is` where the package defines one",
+      "Tests are table-driven with subtests via `t.Run`, per CLAUDE.md \u00a78",
+      "No existing test is weakened or deleted to raise the number"
+    ],
+    "guidance": [
+      "Read the function's doc comment first \u2014 this repository records design decisions there, and several error paths exist for reasons the comment explains.",
+      "Run `go test ./internal/stellar/ -coverprofile=cover.out && go tool cover -func=cover.out | grep scvOptionalAddress` to see the number move.",
+      "Mock only the Soroban RPC boundary, with recorded responses under `testdata/`, per CLAUDE.md \u00a78 \u2014 no live network call."
+    ],
+    "entry_point": "internal/stellar/registry.go",
+    "good_first_issue": true
+  },
+  {
+    "title": "test(stellar): cover the untested branches of decodeStatement",
+    "complexity": "low",
+    "area": "stellar",
+    "description": "decodeStatement at internal/stellar/registry.go:410 measures 67.8% coverage. Cover the branches no test reaches \u2014 in this package that is almost always the error returns.",
+    "why": "`go tool cover -func` reports **67.8%** for this unexported function at internal/stellar/registry.go:410. The uncovered statements are the branches a test never drives, which in this repository are overwhelmingly the error returns \u2014 exactly what CLAUDE.md \u00a78 requires be tested: \u201cEvery error path tested, not just happy paths.\u201d",
+    "criteria": [
+      "decodeStatement at internal/stellar/registry.go:410 reports materially higher coverage, and the before and after numbers appear in the PR description",
+      "Every error return in the function is exercised by a test that asserts the error, matching sentinels with `errors.Is` where the package defines one",
+      "Tests are table-driven with subtests via `t.Run`, per CLAUDE.md \u00a78",
+      "No existing test is weakened or deleted to raise the number"
+    ],
+    "guidance": [
+      "Read the function's doc comment first \u2014 this repository records design decisions there, and several error paths exist for reasons the comment explains.",
+      "Run `go test ./internal/stellar/ -coverprofile=cover.out && go tool cover -func=cover.out | grep decodeStatement` to see the number move.",
+      "Mock only the Soroban RPC boundary, with recorded responses under `testdata/`, per CLAUDE.md \u00a78 \u2014 no live network call."
+    ],
+    "entry_point": "internal/stellar/registry.go",
+    "good_first_issue": true
+  },
+  {
+    "title": "test(anchor): cover the untested branches of ReconcileUnresolved",
+    "complexity": "low",
+    "area": "anchor",
+    "description": "ReconcileUnresolved at internal/anchor/anchor.go:133 measures 68.8% coverage. Cover the branches no test reaches \u2014 in this package that is almost always the error returns.",
+    "why": "`go tool cover -func` reports **68.8%** for this exported function at internal/anchor/anchor.go:133. The uncovered statements are the branches a test never drives, which in this repository are overwhelmingly the error returns \u2014 exactly what CLAUDE.md \u00a78 requires be tested: \u201cEvery error path tested, not just happy paths.\u201d",
+    "criteria": [
+      "ReconcileUnresolved at internal/anchor/anchor.go:133 reports materially higher coverage, and the before and after numbers appear in the PR description",
+      "Every error return in the function is exercised by a test that asserts the error, matching sentinels with `errors.Is` where the package defines one",
+      "Tests are table-driven with subtests via `t.Run`, per CLAUDE.md \u00a78",
+      "No existing test is weakened or deleted to raise the number"
+    ],
+    "guidance": [
+      "Read the function's doc comment first \u2014 this repository records design decisions there, and several error paths exist for reasons the comment explains.",
+      "Run `go test ./internal/anchor/ -coverprofile=cover.out && go tool cover -func=cover.out | grep ReconcileUnresolved` to see the number move.",
+      "This package's tests need Postgres (`docker compose up -d postgres`). `scripts/test-ci.sh` fails CI on a skipped test, so a test that silently skips is not a fix."
+    ],
+    "entry_point": "internal/anchor/anchor.go"
+  },
+  {
+    "title": "test(settle): cover the untested branches of recordOrFindIntent",
+    "complexity": "low",
+    "area": "settle",
+    "description": "recordOrFindIntent at internal/settle/submit.go:200 measures 69.2% coverage. Cover the branches no test reaches \u2014 in this package that is almost always the error returns.",
+    "why": "`go tool cover -func` reports **69.2%** for this unexported function at internal/settle/submit.go:200. The uncovered statements are the branches a test never drives, which in this repository are overwhelmingly the error returns \u2014 exactly what CLAUDE.md \u00a78 requires be tested: \u201cEvery error path tested, not just happy paths.\u201d",
+    "criteria": [
+      "recordOrFindIntent at internal/settle/submit.go:200 reports materially higher coverage, and the before and after numbers appear in the PR description",
+      "Every error return in the function is exercised by a test that asserts the error, matching sentinels with `errors.Is` where the package defines one",
+      "Tests are table-driven with subtests via `t.Run`, per CLAUDE.md \u00a78",
+      "No existing test is weakened or deleted to raise the number"
+    ],
+    "guidance": [
+      "Read the function's doc comment first \u2014 this repository records design decisions there, and several error paths exist for reasons the comment explains.",
+      "Run `go test ./internal/settle/ -coverprofile=cover.out && go tool cover -func=cover.out | grep recordOrFindIntent` to see the number move.",
+      "This package's tests need Postgres (`docker compose up -d postgres`). `scripts/test-ci.sh` fails CI on a skipped test, so a test that silently skips is not a fix."
+    ],
+    "entry_point": "internal/settle/submit.go"
+  },
+  {
+    "title": "test(stellar): cover the untested branches of Anchor",
+    "complexity": "low",
+    "area": "stellar",
+    "description": "Anchor at internal/stellar/registry.go:91 measures 69.2% coverage. Cover the branches no test reaches \u2014 in this package that is almost always the error returns.",
+    "why": "`go tool cover -func` reports **69.2%** for this exported function at internal/stellar/registry.go:91. The uncovered statements are the branches a test never drives, which in this repository are overwhelmingly the error returns \u2014 exactly what CLAUDE.md \u00a78 requires be tested: \u201cEvery error path tested, not just happy paths.\u201d",
+    "criteria": [
+      "Anchor at internal/stellar/registry.go:91 reports materially higher coverage, and the before and after numbers appear in the PR description",
+      "Every error return in the function is exercised by a test that asserts the error, matching sentinels with `errors.Is` where the package defines one",
+      "Tests are table-driven with subtests via `t.Run`, per CLAUDE.md \u00a78",
+      "No existing test is weakened or deleted to raise the number"
+    ],
+    "guidance": [
+      "Read the function's doc comment first \u2014 this repository records design decisions there, and several error paths exist for reasons the comment explains.",
+      "Run `go test ./internal/stellar/ -coverprofile=cover.out && go tool cover -func=cover.out | grep Anchor` to see the number move.",
+      "Mock only the Soroban RPC boundary, with recorded responses under `testdata/`, per CLAUDE.md \u00a78 \u2014 no live network call."
+    ],
+    "entry_point": "internal/stellar/registry.go",
+    "good_first_issue": true
+  },
+  {
+    "title": "test(stellar): cover the untested branches of decodePriceBookVersion",
+    "complexity": "low",
+    "area": "stellar",
+    "description": "decodePriceBookVersion at internal/stellar/pricebook.go:133 measures 69.6% coverage. Cover the branches no test reaches \u2014 in this package that is almost always the error returns.",
+    "why": "`go tool cover -func` reports **69.6%** for this unexported function at internal/stellar/pricebook.go:133. The uncovered statements are the branches a test never drives, which in this repository are overwhelmingly the error returns \u2014 exactly what CLAUDE.md \u00a78 requires be tested: \u201cEvery error path tested, not just happy paths.\u201d",
+    "criteria": [
+      "decodePriceBookVersion at internal/stellar/pricebook.go:133 reports materially higher coverage, and the before and after numbers appear in the PR description",
+      "Every error return in the function is exercised by a test that asserts the error, matching sentinels with `errors.Is` where the package defines one",
+      "Tests are table-driven with subtests via `t.Run`, per CLAUDE.md \u00a78",
+      "No existing test is weakened or deleted to raise the number"
+    ],
+    "guidance": [
+      "Read the function's doc comment first \u2014 this repository records design decisions there, and several error paths exist for reasons the comment explains.",
+      "Run `go test ./internal/stellar/ -coverprofile=cover.out && go tool cover -func=cover.out | grep decodePriceBookVersion` to see the number move.",
+      "Mock only the Soroban RPC boundary, with recorded responses under `testdata/`, per CLAUDE.md \u00a78 \u2014 no live network call."
+    ],
+    "entry_point": "internal/stellar/pricebook.go",
+    "good_first_issue": true
+  },
+  {
+    "title": "test(indexer): cover the untested branches of filters",
+    "complexity": "low",
+    "area": "indexer",
+    "description": "filters at internal/indexer/ingest.go:224 measures 70% coverage. Cover the branches no test reaches \u2014 in this package that is almost always the error returns.",
+    "why": "`go tool cover -func` reports **70%** for this unexported function at internal/indexer/ingest.go:224. The uncovered statements are the branches a test never drives, which in this repository are overwhelmingly the error returns \u2014 exactly what CLAUDE.md \u00a78 requires be tested: \u201cEvery error path tested, not just happy paths.\u201d",
+    "criteria": [
+      "filters at internal/indexer/ingest.go:224 reports materially higher coverage, and the before and after numbers appear in the PR description",
+      "Every error return in the function is exercised by a test that asserts the error, matching sentinels with `errors.Is` where the package defines one",
+      "Tests are table-driven with subtests via `t.Run`, per CLAUDE.md \u00a78",
+      "No existing test is weakened or deleted to raise the number"
+    ],
+    "guidance": [
+      "Read the function's doc comment first \u2014 this repository records design decisions there, and several error paths exist for reasons the comment explains.",
+      "Run `go test ./internal/indexer/ -coverprofile=cover.out && go tool cover -func=cover.out | grep filters` to see the number move.",
+      "This package's tests need Postgres (`docker compose up -d postgres`). `scripts/test-ci.sh` fails CI on a skipped test, so a test that silently skips is not a fix."
+    ],
+    "entry_point": "internal/indexer/ingest.go"
+  },
+  {
+    "title": "test(stellar): cover the untested branches of PrepareCommitment",
+    "complexity": "low",
+    "area": "stellar",
+    "description": "PrepareCommitment at internal/stellar/channel.go:116 measures 70% coverage. Cover the branches no test reaches \u2014 in this package that is almost always the error returns.",
+    "why": "`go tool cover -func` reports **70%** for this exported function at internal/stellar/channel.go:116. The uncovered statements are the branches a test never drives, which in this repository are overwhelmingly the error returns \u2014 exactly what CLAUDE.md \u00a78 requires be tested: \u201cEvery error path tested, not just happy paths.\u201d",
+    "criteria": [
+      "PrepareCommitment at internal/stellar/channel.go:116 reports materially higher coverage, and the before and after numbers appear in the PR description",
+      "Every error return in the function is exercised by a test that asserts the error, matching sentinels with `errors.Is` where the package defines one",
+      "Tests are table-driven with subtests via `t.Run`, per CLAUDE.md \u00a78",
+      "No existing test is weakened or deleted to raise the number"
+    ],
+    "guidance": [
+      "Read the function's doc comment first \u2014 this repository records design decisions there, and several error paths exist for reasons the comment explains.",
+      "Run `go test ./internal/stellar/ -coverprofile=cover.out && go tool cover -func=cover.out | grep PrepareCommitment` to see the number move.",
+      "Mock only the Soroban RPC boundary, with recorded responses under `testdata/`, per CLAUDE.md \u00a78 \u2014 no live network call."
+    ],
+    "entry_point": "internal/stellar/channel.go",
+    "good_first_issue": true
+  },
+  {
+    "title": "test(stellar): cover the untested branches of GetStatement",
+    "complexity": "low",
+    "area": "stellar",
+    "description": "GetStatement at internal/stellar/registry.go:278 measures 70% coverage. Cover the branches no test reaches \u2014 in this package that is almost always the error returns.",
+    "why": "`go tool cover -func` reports **70%** for this exported function at internal/stellar/registry.go:278. The uncovered statements are the branches a test never drives, which in this repository are overwhelmingly the error returns \u2014 exactly what CLAUDE.md \u00a78 requires be tested: \u201cEvery error path tested, not just happy paths.\u201d",
+    "criteria": [
+      "GetStatement at internal/stellar/registry.go:278 reports materially higher coverage, and the before and after numbers appear in the PR description",
+      "Every error return in the function is exercised by a test that asserts the error, matching sentinels with `errors.Is` where the package defines one",
+      "Tests are table-driven with subtests via `t.Run`, per CLAUDE.md \u00a78",
+      "No existing test is weakened or deleted to raise the number"
+    ],
+    "guidance": [
+      "Read the function's doc comment first \u2014 this repository records design decisions there, and several error paths exist for reasons the comment explains.",
+      "Run `go test ./internal/stellar/ -coverprofile=cover.out && go tool cover -func=cover.out | grep GetStatement` to see the number move.",
+      "Mock only the Soroban RPC boundary, with recorded responses under `testdata/`, per CLAUDE.md \u00a78 \u2014 no live network call."
+    ],
+    "entry_point": "internal/stellar/registry.go",
+    "good_first_issue": true
+  },
+  {
+    "title": "test(stellar): cover the untested branches of GetDispute",
+    "complexity": "low",
+    "area": "stellar",
+    "description": "GetDispute at internal/stellar/registry.go:324 measures 70% coverage. Cover the branches no test reaches \u2014 in this package that is almost always the error returns.",
+    "why": "`go tool cover -func` reports **70%** for this exported function at internal/stellar/registry.go:324. The uncovered statements are the branches a test never drives, which in this repository are overwhelmingly the error returns \u2014 exactly what CLAUDE.md \u00a78 requires be tested: \u201cEvery error path tested, not just happy paths.\u201d",
+    "criteria": [
+      "GetDispute at internal/stellar/registry.go:324 reports materially higher coverage, and the before and after numbers appear in the PR description",
+      "Every error return in the function is exercised by a test that asserts the error, matching sentinels with `errors.Is` where the package defines one",
+      "Tests are table-driven with subtests via `t.Run`, per CLAUDE.md \u00a78",
+      "No existing test is weakened or deleted to raise the number"
+    ],
+    "guidance": [
+      "Read the function's doc comment first \u2014 this repository records design decisions there, and several error paths exist for reasons the comment explains.",
+      "Run `go test ./internal/stellar/ -coverprofile=cover.out && go tool cover -func=cover.out | grep GetDispute` to see the number move.",
+      "Mock only the Soroban RPC boundary, with recorded responses under `testdata/`, per CLAUDE.md \u00a78 \u2014 no live network call."
+    ],
+    "entry_point": "internal/stellar/registry.go",
+    "good_first_issue": true
+  },
+  {
+    "title": "test(stellar): cover the untested branches of invokeAndSubmit",
+    "complexity": "low",
+    "area": "stellar",
+    "description": "invokeAndSubmit at internal/stellar/invoke.go:349 measures 70.5% coverage. Cover the branches no test reaches \u2014 in this package that is almost always the error returns.",
+    "why": "`go tool cover -func` reports **70.5%** for this unexported function at internal/stellar/invoke.go:349. The uncovered statements are the branches a test never drives, which in this repository are overwhelmingly the error returns \u2014 exactly what CLAUDE.md \u00a78 requires be tested: \u201cEvery error path tested, not just happy paths.\u201d",
+    "criteria": [
+      "invokeAndSubmit at internal/stellar/invoke.go:349 reports materially higher coverage, and the before and after numbers appear in the PR description",
+      "Every error return in the function is exercised by a test that asserts the error, matching sentinels with `errors.Is` where the package defines one",
+      "Tests are table-driven with subtests via `t.Run`, per CLAUDE.md \u00a78",
+      "No existing test is weakened or deleted to raise the number"
+    ],
+    "guidance": [
+      "Read the function's doc comment first \u2014 this repository records design decisions there, and several error paths exist for reasons the comment explains.",
+      "Run `go test ./internal/stellar/ -coverprofile=cover.out && go tool cover -func=cover.out | grep invokeAndSubmit` to see the number move.",
+      "Mock only the Soroban RPC boundary, with recorded responses under `testdata/`, per CLAUDE.md \u00a78 \u2014 no live network call."
+    ],
+    "entry_point": "internal/stellar/invoke.go",
+    "good_first_issue": true
+  },
+  {
+    "title": "test(meter): cover the untested branches of ReconcileAnchoring",
+    "complexity": "low",
+    "area": "meter",
+    "description": "ReconcileAnchoring at internal/meter/anchor.go:600 measures 71% coverage. Cover the branches no test reaches \u2014 in this package that is almost always the error returns.",
+    "why": "`go tool cover -func` reports **71%** for this exported function at internal/meter/anchor.go:600. The uncovered statements are the branches a test never drives, which in this repository are overwhelmingly the error returns \u2014 exactly what CLAUDE.md \u00a78 requires be tested: \u201cEvery error path tested, not just happy paths.\u201d",
+    "criteria": [
+      "ReconcileAnchoring at internal/meter/anchor.go:600 reports materially higher coverage, and the before and after numbers appear in the PR description",
+      "Every error return in the function is exercised by a test that asserts the error, matching sentinels with `errors.Is` where the package defines one",
+      "Tests are table-driven with subtests via `t.Run`, per CLAUDE.md \u00a78",
+      "No existing test is weakened or deleted to raise the number"
+    ],
+    "guidance": [
+      "Read the function's doc comment first \u2014 this repository records design decisions there, and several error paths exist for reasons the comment explains.",
+      "Run `go test ./internal/meter/ -coverprofile=cover.out && go tool cover -func=cover.out | grep ReconcileAnchoring` to see the number move.",
+      "This package's tests need Postgres (`docker compose up -d postgres`). `scripts/test-ci.sh` fails CI on a skipped test, so a test that silently skips is not a fix."
+    ],
+    "entry_point": "internal/meter/anchor.go"
+  },
+  {
+    "title": "test(stellar): cover the untested branches of RefundWaitingPeriod",
+    "complexity": "low",
+    "area": "stellar",
+    "description": "RefundWaitingPeriod at internal/stellar/channel.go:79 measures 71.4% coverage. Cover the branches no test reaches \u2014 in this package that is almost always the error returns.",
+    "why": "`go tool cover -func` reports **71.4%** for this exported function at internal/stellar/channel.go:79. The uncovered statements are the branches a test never drives, which in this repository are overwhelmingly the error returns \u2014 exactly what CLAUDE.md \u00a78 requires be tested: \u201cEvery error path tested, not just happy paths.\u201d",
+    "criteria": [
+      "RefundWaitingPeriod at internal/stellar/channel.go:79 reports materially higher coverage, and the before and after numbers appear in the PR description",
+      "Every error return in the function is exercised by a test that asserts the error, matching sentinels with `errors.Is` where the package defines one",
+      "Tests are table-driven with subtests via `t.Run`, per CLAUDE.md \u00a78",
+      "No existing test is weakened or deleted to raise the number"
+    ],
+    "guidance": [
+      "Read the function's doc comment first \u2014 this repository records design decisions there, and several error paths exist for reasons the comment explains.",
+      "Run `go test ./internal/stellar/ -coverprofile=cover.out && go tool cover -func=cover.out | grep RefundWaitingPeriod` to see the number move.",
+      "Mock only the Soroban RPC boundary, with recorded responses under `testdata/`, per CLAUDE.md \u00a78 \u2014 no live network call."
+    ],
+    "entry_point": "internal/stellar/channel.go",
+    "good_first_issue": true
+  },
+  {
+    "title": "test(stellar): cover the untested branches of readAddress",
+    "complexity": "low",
+    "area": "stellar",
+    "description": "readAddress at internal/stellar/channel.go:238 measures 71.4% coverage. Cover the branches no test reaches \u2014 in this package that is almost always the error returns.",
+    "why": "`go tool cover -func` reports **71.4%** for this unexported function at internal/stellar/channel.go:238. The uncovered statements are the branches a test never drives, which in this repository are overwhelmingly the error returns \u2014 exactly what CLAUDE.md \u00a78 requires be tested: \u201cEvery error path tested, not just happy paths.\u201d",
+    "criteria": [
+      "readAddress at internal/stellar/channel.go:238 reports materially higher coverage, and the before and after numbers appear in the PR description",
+      "Every error return in the function is exercised by a test that asserts the error, matching sentinels with `errors.Is` where the package defines one",
+      "Tests are table-driven with subtests via `t.Run`, per CLAUDE.md \u00a78",
+      "No existing test is weakened or deleted to raise the number"
+    ],
+    "guidance": [
+      "Read the function's doc comment first \u2014 this repository records design decisions there, and several error paths exist for reasons the comment explains.",
+      "Run `go test ./internal/stellar/ -coverprofile=cover.out && go tool cover -func=cover.out | grep readAddress` to see the number move.",
+      "Mock only the Soroban RPC boundary, with recorded responses under `testdata/`, per CLAUDE.md \u00a78 \u2014 no live network call."
+    ],
+    "entry_point": "internal/stellar/channel.go",
+    "good_first_issue": true
+  },
+  {
+    "title": "test(stellar): cover the untested branches of readI128",
+    "complexity": "low",
+    "area": "stellar",
+    "description": "readI128 at internal/stellar/channel.go:250 measures 71.4% coverage. Cover the branches no test reaches \u2014 in this package that is almost always the error returns.",
+    "why": "`go tool cover -func` reports **71.4%** for this unexported function at internal/stellar/channel.go:250. The uncovered statements are the branches a test never drives, which in this repository are overwhelmingly the error returns \u2014 exactly what CLAUDE.md \u00a78 requires be tested: \u201cEvery error path tested, not just happy paths.\u201d",
+    "criteria": [
+      "readI128 at internal/stellar/channel.go:250 reports materially higher coverage, and the before and after numbers appear in the PR description",
+      "Every error return in the function is exercised by a test that asserts the error, matching sentinels with `errors.Is` where the package defines one",
+      "Tests are table-driven with subtests via `t.Run`, per CLAUDE.md \u00a78",
+      "No existing test is weakened or deleted to raise the number"
+    ],
+    "guidance": [
+      "Read the function's doc comment first \u2014 this repository records design decisions there, and several error paths exist for reasons the comment explains.",
+      "Run `go test ./internal/stellar/ -coverprofile=cover.out && go tool cover -func=cover.out | grep readI128` to see the number move.",
+      "Mock only the Soroban RPC boundary, with recorded responses under `testdata/`, per CLAUDE.md \u00a78 \u2014 no live network call."
+    ],
+    "entry_point": "internal/stellar/channel.go",
+    "good_first_issue": true
+  },
+  {
+    "title": "test(stellar): cover the untested branches of fetchSequenceNumber",
+    "complexity": "low",
+    "area": "stellar",
+    "description": "fetchSequenceNumber at internal/stellar/invoke.go:572 measures 71.4% coverage. Cover the branches no test reaches \u2014 in this package that is almost always the error returns.",
+    "why": "`go tool cover -func` reports **71.4%** for this unexported function at internal/stellar/invoke.go:572. The uncovered statements are the branches a test never drives, which in this repository are overwhelmingly the error returns \u2014 exactly what CLAUDE.md \u00a78 requires be tested: \u201cEvery error path tested, not just happy paths.\u201d",
+    "criteria": [
+      "fetchSequenceNumber at internal/stellar/invoke.go:572 reports materially higher coverage, and the before and after numbers appear in the PR description",
+      "Every error return in the function is exercised by a test that asserts the error, matching sentinels with `errors.Is` where the package defines one",
+      "Tests are table-driven with subtests via `t.Run`, per CLAUDE.md \u00a78",
+      "No existing test is weakened or deleted to raise the number"
+    ],
+    "guidance": [
+      "Read the function's doc comment first \u2014 this repository records design decisions there, and several error paths exist for reasons the comment explains.",
+      "Run `go test ./internal/stellar/ -coverprofile=cover.out && go tool cover -func=cover.out | grep fetchSequenceNumber` to see the number move.",
+      "Mock only the Soroban RPC boundary, with recorded responses under `testdata/`, per CLAUDE.md \u00a78 \u2014 no live network call."
+    ],
+    "entry_point": "internal/stellar/invoke.go",
+    "good_first_issue": true
+  },
+  {
+    "title": "test(stellar): cover the untested branches of VerifyUsage",
+    "complexity": "low",
+    "area": "stellar",
+    "description": "VerifyUsage at internal/stellar/registry.go:155 measures 71.4% coverage. Cover the branches no test reaches \u2014 in this package that is almost always the error returns.",
+    "why": "`go tool cover -func` reports **71.4%** for this exported function at internal/stellar/registry.go:155. The uncovered statements are the branches a test never drives, which in this repository are overwhelmingly the error returns \u2014 exactly what CLAUDE.md \u00a78 requires be tested: \u201cEvery error path tested, not just happy paths.\u201d",
+    "criteria": [
+      "VerifyUsage at internal/stellar/registry.go:155 reports materially higher coverage, and the before and after numbers appear in the PR description",
+      "Every error return in the function is exercised by a test that asserts the error, matching sentinels with `errors.Is` where the package defines one",
+      "Tests are table-driven with subtests via `t.Run`, per CLAUDE.md \u00a78",
+      "No existing test is weakened or deleted to raise the number"
+    ],
+    "guidance": [
+      "Read the function's doc comment first \u2014 this repository records design decisions there, and several error paths exist for reasons the comment explains.",
+      "Run `go test ./internal/stellar/ -coverprofile=cover.out && go tool cover -func=cover.out | grep VerifyUsage` to see the number move.",
+      "Mock only the Soroban RPC boundary, with recorded responses under `testdata/`, per CLAUDE.md \u00a78 \u2014 no live network call."
+    ],
+    "entry_point": "internal/stellar/registry.go",
+    "good_first_issue": true
+  },
+  {
+    "title": "test(stellar): cover the untested branches of ResolveDisputeArgs",
+    "complexity": "low",
+    "area": "stellar",
+    "description": "ResolveDisputeArgs at internal/stellar/registry.go:202 measures 71.4% coverage. Cover the branches no test reaches \u2014 in this package that is almost always the error returns.",
+    "why": "`go tool cover -func` reports **71.4%** for this exported function at internal/stellar/registry.go:202. The uncovered statements are the branches a test never drives, which in this repository are overwhelmingly the error returns \u2014 exactly what CLAUDE.md \u00a78 requires be tested: \u201cEvery error path tested, not just happy paths.\u201d",
+    "criteria": [
+      "ResolveDisputeArgs at internal/stellar/registry.go:202 reports materially higher coverage, and the before and after numbers appear in the PR description",
+      "Every error return in the function is exercised by a test that asserts the error, matching sentinels with `errors.Is` where the package defines one",
+      "Tests are table-driven with subtests via `t.Run`, per CLAUDE.md \u00a78",
+      "No existing test is weakened or deleted to raise the number"
+    ],
+    "guidance": [
+      "Read the function's doc comment first \u2014 this repository records design decisions there, and several error paths exist for reasons the comment explains.",
+      "Run `go test ./internal/stellar/ -coverprofile=cover.out && go tool cover -func=cover.out | grep ResolveDisputeArgs` to see the number move.",
+      "Mock only the Soroban RPC boundary, with recorded responses under `testdata/`, per CLAUDE.md \u00a78 \u2014 no live network call."
+    ],
+    "entry_point": "internal/stellar/registry.go",
+    "good_first_issue": true
+  },
+  {
+    "title": "test(stellar): cover the untested branches of ResolveDispute",
+    "complexity": "low",
+    "area": "stellar",
+    "description": "ResolveDispute at internal/stellar/registry.go:242 measures 71.4% coverage. Cover the branches no test reaches \u2014 in this package that is almost always the error returns.",
+    "why": "`go tool cover -func` reports **71.4%** for this exported function at internal/stellar/registry.go:242. The uncovered statements are the branches a test never drives, which in this repository are overwhelmingly the error returns \u2014 exactly what CLAUDE.md \u00a78 requires be tested: \u201cEvery error path tested, not just happy paths.\u201d",
+    "criteria": [
+      "ResolveDispute at internal/stellar/registry.go:242 reports materially higher coverage, and the before and after numbers appear in the PR description",
+      "Every error return in the function is exercised by a test that asserts the error, matching sentinels with `errors.Is` where the package defines one",
+      "Tests are table-driven with subtests via `t.Run`, per CLAUDE.md \u00a78",
+      "No existing test is weakened or deleted to raise the number"
+    ],
+    "guidance": [
+      "Read the function's doc comment first \u2014 this repository records design decisions there, and several error paths exist for reasons the comment explains.",
+      "Run `go test ./internal/stellar/ -coverprofile=cover.out && go tool cover -func=cover.out | grep ResolveDispute` to see the number move.",
+      "Mock only the Soroban RPC boundary, with recorded responses under `testdata/`, per CLAUDE.md \u00a78 \u2014 no live network call."
+    ],
+    "entry_point": "internal/stellar/registry.go",
+    "good_first_issue": true
+  },
+  {
+    "title": "test(indexer): cover the untested branches of run",
+    "complexity": "low",
+    "area": "workspace",
+    "description": "run at cmd/indexer/main.go:54 measures 71.9% coverage. Cover the branches no test reaches \u2014 in this package that is almost always the error returns.",
+    "why": "`go tool cover -func` reports **71.9%** for this unexported function at cmd/indexer/main.go:54. The uncovered statements are the branches a test never drives, which in this repository are overwhelmingly the error returns \u2014 exactly what CLAUDE.md \u00a78 requires be tested: \u201cEvery error path tested, not just happy paths.\u201d",
+    "criteria": [
+      "run at cmd/indexer/main.go:54 reports materially higher coverage, and the before and after numbers appear in the PR description",
+      "Every error return in the function is exercised by a test that asserts the error, matching sentinels with `errors.Is` where the package defines one",
+      "Tests are table-driven with subtests via `t.Run`, per CLAUDE.md \u00a78",
+      "No existing test is weakened or deleted to raise the number"
+    ],
+    "guidance": [
+      "Read the function's doc comment first \u2014 this repository records design decisions there, and several error paths exist for reasons the comment explains.",
+      "Run `go test ./cmd/indexer/ -coverprofile=cover.out && go tool cover -func=cover.out | grep run` to see the number move.",
+      "This package's tests need Postgres (`docker compose up -d postgres`). `scripts/test-ci.sh` fails CI on a skipped test, so a test that silently skips is not a fix."
+    ],
+    "entry_point": "cmd/indexer/main.go"
+  },
+  {
+    "title": "test(stellar): cover the untested branches of DecodeStatementAnchorEvent",
+    "complexity": "low",
+    "area": "stellar",
+    "description": "DecodeStatementAnchorEvent at internal/stellar/events.go:146 measures 72% coverage. Cover the branches no test reaches \u2014 in this package that is almost always the error returns.",
+    "why": "`go tool cover -func` reports **72%** for this exported function at internal/stellar/events.go:146. The uncovered statements are the branches a test never drives, which in this repository are overwhelmingly the error returns \u2014 exactly what CLAUDE.md \u00a78 requires be tested: \u201cEvery error path tested, not just happy paths.\u201d",
+    "criteria": [
+      "DecodeStatementAnchorEvent at internal/stellar/events.go:146 reports materially higher coverage, and the before and after numbers appear in the PR description",
+      "Every error return in the function is exercised by a test that asserts the error, matching sentinels with `errors.Is` where the package defines one",
+      "Tests are table-driven with subtests via `t.Run`, per CLAUDE.md \u00a78",
+      "No existing test is weakened or deleted to raise the number"
+    ],
+    "guidance": [
+      "Read the function's doc comment first \u2014 this repository records design decisions there, and several error paths exist for reasons the comment explains.",
+      "Run `go test ./internal/stellar/ -coverprofile=cover.out && go tool cover -func=cover.out | grep DecodeStatementAnchorEvent` to see the number move.",
+      "Mock only the Soroban RPC boundary, with recorded responses under `testdata/`, per CLAUDE.md \u00a78 \u2014 no live network call."
+    ],
+    "entry_point": "internal/stellar/events.go",
+    "good_first_issue": true
+  },
+  {
+    "title": "test(stellar): cover the untested branches of ListStatements",
+    "complexity": "low",
+    "area": "stellar",
+    "description": "ListStatements at internal/stellar/registry.go:296 measures 72.2% coverage. Cover the branches no test reaches \u2014 in this package that is almost always the error returns.",
+    "why": "`go tool cover -func` reports **72.2%** for this exported function at internal/stellar/registry.go:296. The uncovered statements are the branches a test never drives, which in this repository are overwhelmingly the error returns \u2014 exactly what CLAUDE.md \u00a78 requires be tested: \u201cEvery error path tested, not just happy paths.\u201d",
+    "criteria": [
+      "ListStatements at internal/stellar/registry.go:296 reports materially higher coverage, and the before and after numbers appear in the PR description",
+      "Every error return in the function is exercised by a test that asserts the error, matching sentinels with `errors.Is` where the package defines one",
+      "Tests are table-driven with subtests via `t.Run`, per CLAUDE.md \u00a78",
+      "No existing test is weakened or deleted to raise the number"
+    ],
+    "guidance": [
+      "Read the function's doc comment first \u2014 this repository records design decisions there, and several error paths exist for reasons the comment explains.",
+      "Run `go test ./internal/stellar/ -coverprofile=cover.out && go tool cover -func=cover.out | grep ListStatements` to see the number move.",
+      "Mock only the Soroban RPC boundary, with recorded responses under `testdata/`, per CLAUDE.md \u00a78 \u2014 no live network call."
+    ],
+    "entry_point": "internal/stellar/registry.go",
+    "good_first_issue": true
+  },
+  {
+    "title": "test(stellar): cover the untested branches of DecodeChannelOpenEvent",
+    "complexity": "low",
+    "area": "stellar",
+    "description": "DecodeChannelOpenEvent at internal/stellar/events.go:291 measures 72.7% coverage. Cover the branches no test reaches \u2014 in this package that is almost always the error returns.",
+    "why": "`go tool cover -func` reports **72.7%** for this exported function at internal/stellar/events.go:291. The uncovered statements are the branches a test never drives, which in this repository are overwhelmingly the error returns \u2014 exactly what CLAUDE.md \u00a78 requires be tested: \u201cEvery error path tested, not just happy paths.\u201d",
+    "criteria": [
+      "DecodeChannelOpenEvent at internal/stellar/events.go:291 reports materially higher coverage, and the before and after numbers appear in the PR description",
+      "Every error return in the function is exercised by a test that asserts the error, matching sentinels with `errors.Is` where the package defines one",
+      "Tests are table-driven with subtests via `t.Run`, per CLAUDE.md \u00a78",
+      "No existing test is weakened or deleted to raise the number"
+    ],
+    "guidance": [
+      "Read the function's doc comment first \u2014 this repository records design decisions there, and several error paths exist for reasons the comment explains.",
+      "Run `go test ./internal/stellar/ -coverprofile=cover.out && go tool cover -func=cover.out | grep DecodeChannelOpenEvent` to see the number move.",
+      "Mock only the Soroban RPC boundary, with recorded responses under `testdata/`, per CLAUDE.md \u00a78 \u2014 no live network call."
+    ],
+    "entry_point": "internal/stellar/events.go",
+    "good_first_issue": true
+  },
+  {
+    "title": "test(stellar): cover the untested branches of VersionAt",
+    "complexity": "low",
+    "area": "stellar",
+    "description": "VersionAt at internal/stellar/pricebook.go:71 measures 72.7% coverage. Cover the branches no test reaches \u2014 in this package that is almost always the error returns.",
+    "why": "`go tool cover -func` reports **72.7%** for this exported function at internal/stellar/pricebook.go:71. The uncovered statements are the branches a test never drives, which in this repository are overwhelmingly the error returns \u2014 exactly what CLAUDE.md \u00a78 requires be tested: \u201cEvery error path tested, not just happy paths.\u201d",
+    "criteria": [
+      "VersionAt at internal/stellar/pricebook.go:71 reports materially higher coverage, and the before and after numbers appear in the PR description",
+      "Every error return in the function is exercised by a test that asserts the error, matching sentinels with `errors.Is` where the package defines one",
+      "Tests are table-driven with subtests via `t.Run`, per CLAUDE.md \u00a78",
+      "No existing test is weakened or deleted to raise the number"
+    ],
+    "guidance": [
+      "Read the function's doc comment first \u2014 this repository records design decisions there, and several error paths exist for reasons the comment explains.",
+      "Run `go test ./internal/stellar/ -coverprofile=cover.out && go tool cover -func=cover.out | grep VersionAt` to see the number move.",
+      "Mock only the Soroban RPC boundary, with recorded responses under `testdata/`, per CLAUDE.md \u00a78 \u2014 no live network call."
+    ],
+    "entry_point": "internal/stellar/pricebook.go",
+    "good_first_issue": true
+  },
+  {
+    "title": "test(stellar): cover the untested branches of GetVersion",
+    "complexity": "low",
+    "area": "stellar",
+    "description": "GetVersion at internal/stellar/pricebook.go:89 measures 72.7% coverage. Cover the branches no test reaches \u2014 in this package that is almost always the error returns.",
+    "why": "`go tool cover -func` reports **72.7%** for this exported function at internal/stellar/pricebook.go:89. The uncovered statements are the branches a test never drives, which in this repository are overwhelmingly the error returns \u2014 exactly what CLAUDE.md \u00a78 requires be tested: \u201cEvery error path tested, not just happy paths.\u201d",
+    "criteria": [
+      "GetVersion at internal/stellar/pricebook.go:89 reports materially higher coverage, and the before and after numbers appear in the PR description",
+      "Every error return in the function is exercised by a test that asserts the error, matching sentinels with `errors.Is` where the package defines one",
+      "Tests are table-driven with subtests via `t.Run`, per CLAUDE.md \u00a78",
+      "No existing test is weakened or deleted to raise the number"
+    ],
+    "guidance": [
+      "Read the function's doc comment first \u2014 this repository records design decisions there, and several error paths exist for reasons the comment explains.",
+      "Run `go test ./internal/stellar/ -coverprofile=cover.out && go tool cover -func=cover.out | grep GetVersion` to see the number move.",
+      "Mock only the Soroban RPC boundary, with recorded responses under `testdata/`, per CLAUDE.md \u00a78 \u2014 no live network call."
+    ],
+    "entry_point": "internal/stellar/pricebook.go",
+    "good_first_issue": true
+  },
+  {
+    "title": "test(stellar): cover the untested branches of Publish",
+    "complexity": "low",
+    "area": "stellar",
+    "description": "Publish at internal/stellar/pricebook.go:111 measures 72.7% coverage. Cover the branches no test reaches \u2014 in this package that is almost always the error returns.",
+    "why": "`go tool cover -func` reports **72.7%** for this exported function at internal/stellar/pricebook.go:111. The uncovered statements are the branches a test never drives, which in this repository are overwhelmingly the error returns \u2014 exactly what CLAUDE.md \u00a78 requires be tested: \u201cEvery error path tested, not just happy paths.\u201d",
+    "criteria": [
+      "Publish at internal/stellar/pricebook.go:111 reports materially higher coverage, and the before and after numbers appear in the PR description",
+      "Every error return in the function is exercised by a test that asserts the error, matching sentinels with `errors.Is` where the package defines one",
+      "Tests are table-driven with subtests via `t.Run`, per CLAUDE.md \u00a78",
+      "No existing test is weakened or deleted to raise the number"
+    ],
+    "guidance": [
+      "Read the function's doc comment first \u2014 this repository records design decisions there, and several error paths exist for reasons the comment explains.",
+      "Run `go test ./internal/stellar/ -coverprofile=cover.out && go tool cover -func=cover.out | grep Publish` to see the number move.",
+      "Mock only the Soroban RPC boundary, with recorded responses under `testdata/`, per CLAUDE.md \u00a78 \u2014 no live network call."
+    ],
+    "entry_point": "internal/stellar/pricebook.go",
+    "good_first_issue": true
+  },
+  {
+    "title": "test(stellar): cover the untested branches of DecodeStatementResolveEvent",
+    "complexity": "low",
+    "area": "stellar",
+    "description": "DecodeStatementResolveEvent at internal/stellar/events.go:243 measures 73.7% coverage. Cover the branches no test reaches \u2014 in this package that is almost always the error returns.",
+    "why": "`go tool cover -func` reports **73.7%** for this exported function at internal/stellar/events.go:243. The uncovered statements are the branches a test never drives, which in this repository are overwhelmingly the error returns \u2014 exactly what CLAUDE.md \u00a78 requires be tested: \u201cEvery error path tested, not just happy paths.\u201d",
+    "criteria": [
+      "DecodeStatementResolveEvent at internal/stellar/events.go:243 reports materially higher coverage, and the before and after numbers appear in the PR description",
+      "Every error return in the function is exercised by a test that asserts the error, matching sentinels with `errors.Is` where the package defines one",
+      "Tests are table-driven with subtests via `t.Run`, per CLAUDE.md \u00a78",
+      "No existing test is weakened or deleted to raise the number"
+    ],
+    "guidance": [
+      "Read the function's doc comment first \u2014 this repository records design decisions there, and several error paths exist for reasons the comment explains.",
+      "Run `go test ./internal/stellar/ -coverprofile=cover.out && go tool cover -func=cover.out | grep DecodeStatementResolveEvent` to see the number move.",
+      "Mock only the Soroban RPC boundary, with recorded responses under `testdata/`, per CLAUDE.md \u00a78 \u2014 no live network call."
+    ],
+    "entry_point": "internal/stellar/events.go",
+    "good_first_issue": true
+  },
+  {
+    "title": "test(settle): cover the untested branches of ReconcileSubmitting",
+    "complexity": "low",
+    "area": "settle",
+    "description": "ReconcileSubmitting at internal/settle/submit.go:264 measures 74.3% coverage. Cover the branches no test reaches \u2014 in this package that is almost always the error returns.",
+    "why": "`go tool cover -func` reports **74.3%** for this exported function at internal/settle/submit.go:264. The uncovered statements are the branches a test never drives, which in this repository are overwhelmingly the error returns \u2014 exactly what CLAUDE.md \u00a78 requires be tested: \u201cEvery error path tested, not just happy paths.\u201d",
+    "criteria": [
+      "ReconcileSubmitting at internal/settle/submit.go:264 reports materially higher coverage, and the before and after numbers appear in the PR description",
+      "Every error return in the function is exercised by a test that asserts the error, matching sentinels with `errors.Is` where the package defines one",
+      "Tests are table-driven with subtests via `t.Run`, per CLAUDE.md \u00a78",
+      "No existing test is weakened or deleted to raise the number"
+    ],
+    "guidance": [
+      "Read the function's doc comment first \u2014 this repository records design decisions there, and several error paths exist for reasons the comment explains.",
+      "Run `go test ./internal/settle/ -coverprofile=cover.out && go tool cover -func=cover.out | grep ReconcileSubmitting` to see the number move.",
+      "This package's tests need Postgres (`docker compose up -d postgres`). `scripts/test-ci.sh` fails CI on a skipped test, so a test that silently skips is not a fix."
+    ],
+    "entry_point": "internal/settle/submit.go"
+  },
+  {
+    "title": "test(meter): cover the untested branches of markAttemptConfirmed",
+    "complexity": "low",
+    "area": "meter",
+    "description": "markAttemptConfirmed at internal/meter/anchor.go:297 measures 75% coverage. Cover the branches no test reaches \u2014 in this package that is almost always the error returns.",
+    "why": "`go tool cover -func` reports **75%** for this unexported function at internal/meter/anchor.go:297. The uncovered statements are the branches a test never drives, which in this repository are overwhelmingly the error returns \u2014 exactly what CLAUDE.md \u00a78 requires be tested: \u201cEvery error path tested, not just happy paths.\u201d",
+    "criteria": [
+      "markAttemptConfirmed at internal/meter/anchor.go:297 reports materially higher coverage, and the before and after numbers appear in the PR description",
+      "Every error return in the function is exercised by a test that asserts the error, matching sentinels with `errors.Is` where the package defines one",
+      "Tests are table-driven with subtests via `t.Run`, per CLAUDE.md \u00a78",
+      "No existing test is weakened or deleted to raise the number"
+    ],
+    "guidance": [
+      "Read the function's doc comment first \u2014 this repository records design decisions there, and several error paths exist for reasons the comment explains.",
+      "Run `go test ./internal/meter/ -coverprofile=cover.out && go tool cover -func=cover.out | grep markAttemptConfirmed` to see the number move.",
+      "This package's tests need Postgres (`docker compose up -d postgres`). `scripts/test-ci.sh` fails CI on a skipped test, so a test that silently skips is not a fix."
+    ],
+    "entry_point": "internal/meter/anchor.go"
+  },
+  {
+    "title": "test(meter): cover the untested branches of markAttemptFailed",
+    "complexity": "low",
+    "area": "meter",
+    "description": "markAttemptFailed at internal/meter/anchor.go:308 measures 75% coverage. Cover the branches no test reaches \u2014 in this package that is almost always the error returns.",
+    "why": "`go tool cover -func` reports **75%** for this unexported function at internal/meter/anchor.go:308. The uncovered statements are the branches a test never drives, which in this repository are overwhelmingly the error returns \u2014 exactly what CLAUDE.md \u00a78 requires be tested: \u201cEvery error path tested, not just happy paths.\u201d",
+    "criteria": [
+      "markAttemptFailed at internal/meter/anchor.go:308 reports materially higher coverage, and the before and after numbers appear in the PR description",
+      "Every error return in the function is exercised by a test that asserts the error, matching sentinels with `errors.Is` where the package defines one",
+      "Tests are table-driven with subtests via `t.Run`, per CLAUDE.md \u00a78",
+      "No existing test is weakened or deleted to raise the number"
+    ],
+    "guidance": [
+      "Read the function's doc comment first \u2014 this repository records design decisions there, and several error paths exist for reasons the comment explains.",
+      "Run `go test ./internal/meter/ -coverprofile=cover.out && go tool cover -func=cover.out | grep markAttemptFailed` to see the number move.",
+      "This package's tests need Postgres (`docker compose up -d postgres`). `scripts/test-ci.sh` fails CI on a skipped test, so a test that silently skips is not a fix."
+    ],
+    "entry_point": "internal/meter/anchor.go"
+  },
+  {
+    "title": "test(meter): cover the untested branches of markPeriodAnchored",
+    "complexity": "low",
+    "area": "meter",
+    "description": "markPeriodAnchored at internal/meter/anchor.go:319 measures 75% coverage. Cover the branches no test reaches \u2014 in this package that is almost always the error returns.",
+    "why": "`go tool cover -func` reports **75%** for this unexported function at internal/meter/anchor.go:319. The uncovered statements are the branches a test never drives, which in this repository are overwhelmingly the error returns \u2014 exactly what CLAUDE.md \u00a78 requires be tested: \u201cEvery error path tested, not just happy paths.\u201d",
+    "criteria": [
+      "markPeriodAnchored at internal/meter/anchor.go:319 reports materially higher coverage, and the before and after numbers appear in the PR description",
+      "Every error return in the function is exercised by a test that asserts the error, matching sentinels with `errors.Is` where the package defines one",
+      "Tests are table-driven with subtests via `t.Run`, per CLAUDE.md \u00a78",
+      "No existing test is weakened or deleted to raise the number"
+    ],
+    "guidance": [
+      "Read the function's doc comment first \u2014 this repository records design decisions there, and several error paths exist for reasons the comment explains.",
+      "Run `go test ./internal/meter/ -coverprofile=cover.out && go tool cover -func=cover.out | grep markPeriodAnchored` to see the number move.",
+      "This package's tests need Postgres (`docker compose up -d postgres`). `scripts/test-ci.sh` fails CI on a skipped test, so a test that silently skips is not a fix."
+    ],
+    "entry_point": "internal/meter/anchor.go"
+  },
+  {
+    "title": "test(meter): cover the untested branches of EnsureOpenPeriod",
+    "complexity": "low",
+    "area": "meter",
+    "description": "EnsureOpenPeriod at internal/meter/period.go:146 measures 75% coverage. Cover the branches no test reaches \u2014 in this package that is almost always the error returns.",
+    "why": "`go tool cover -func` reports **75%** for this exported function at internal/meter/period.go:146. The uncovered statements are the branches a test never drives, which in this repository are overwhelmingly the error returns \u2014 exactly what CLAUDE.md \u00a78 requires be tested: \u201cEvery error path tested, not just happy paths.\u201d",
+    "criteria": [
+      "EnsureOpenPeriod at internal/meter/period.go:146 reports materially higher coverage, and the before and after numbers appear in the PR description",
+      "Every error return in the function is exercised by a test that asserts the error, matching sentinels with `errors.Is` where the package defines one",
+      "Tests are table-driven with subtests via `t.Run`, per CLAUDE.md \u00a78",
+      "No existing test is weakened or deleted to raise the number"
+    ],
+    "guidance": [
+      "Read the function's doc comment first \u2014 this repository records design decisions there, and several error paths exist for reasons the comment explains.",
+      "Run `go test ./internal/meter/ -coverprofile=cover.out && go tool cover -func=cover.out | grep EnsureOpenPeriod` to see the number move.",
+      "This package's tests need Postgres (`docker compose up -d postgres`). `scripts/test-ci.sh` fails CI on a skipped test, so a test that silently skips is not a fix."
+    ],
+    "entry_point": "internal/meter/period.go"
+  },
+  {
+    "title": "test(pricebook): cover the untested branches of stale",
+    "complexity": "low",
+    "area": "pricebook",
+    "description": "stale at internal/pricebook/pricebook.go:269 measures 75% coverage. Cover the branches no test reaches \u2014 in this package that is almost always the error returns.",
+    "why": "`go tool cover -func` reports **75%** for this unexported function at internal/pricebook/pricebook.go:269. The uncovered statements are the branches a test never drives, which in this repository are overwhelmingly the error returns \u2014 exactly what CLAUDE.md \u00a78 requires be tested: \u201cEvery error path tested, not just happy paths.\u201d",
+    "criteria": [
+      "stale at internal/pricebook/pricebook.go:269 reports materially higher coverage, and the before and after numbers appear in the PR description",
+      "Every error return in the function is exercised by a test that asserts the error, matching sentinels with `errors.Is` where the package defines one",
+      "Tests are table-driven with subtests via `t.Run`, per CLAUDE.md \u00a78",
+      "No existing test is weakened or deleted to raise the number"
+    ],
+    "guidance": [
+      "Read the function's doc comment first \u2014 this repository records design decisions there, and several error paths exist for reasons the comment explains.",
+      "Run `go test ./internal/pricebook/ -coverprofile=cover.out && go tool cover -func=cover.out | grep stale` to see the number move.",
+      "Mock only the Soroban RPC boundary, with recorded responses under `testdata/`, per CLAUDE.md \u00a78 \u2014 no live network call."
+    ],
+    "entry_point": "internal/pricebook/pricebook.go"
+  },
+  {
+    "title": "test(pricebook): cover the untested branches of refreshInBackground",
+    "complexity": "low",
+    "area": "pricebook",
+    "description": "refreshInBackground at internal/pricebook/pricebook.go:281 measures 75% coverage. Cover the branches no test reaches \u2014 in this package that is almost always the error returns.",
+    "why": "`go tool cover -func` reports **75%** for this unexported function at internal/pricebook/pricebook.go:281. The uncovered statements are the branches a test never drives, which in this repository are overwhelmingly the error returns \u2014 exactly what CLAUDE.md \u00a78 requires be tested: \u201cEvery error path tested, not just happy paths.\u201d",
+    "criteria": [
+      "refreshInBackground at internal/pricebook/pricebook.go:281 reports materially higher coverage, and the before and after numbers appear in the PR description",
+      "Every error return in the function is exercised by a test that asserts the error, matching sentinels with `errors.Is` where the package defines one",
+      "Tests are table-driven with subtests via `t.Run`, per CLAUDE.md \u00a78",
+      "No existing test is weakened or deleted to raise the number"
+    ],
+    "guidance": [
+      "Read the function's doc comment first \u2014 this repository records design decisions there, and several error paths exist for reasons the comment explains.",
+      "Run `go test ./internal/pricebook/ -coverprofile=cover.out && go tool cover -func=cover.out | grep refreshInBackground` to see the number move.",
+      "Mock only the Soroban RPC boundary, with recorded responses under `testdata/`, per CLAUDE.md \u00a78 \u2014 no live network call."
+    ],
+    "entry_point": "internal/pricebook/pricebook.go"
+  },
+  {
+    "title": "test(settle): cover the untested branches of lastChainReadSeconds",
+    "complexity": "low",
+    "area": "settle",
+    "description": "lastChainReadSeconds at internal/settle/metrics.go:197 measures 75% coverage. Cover the branches no test reaches \u2014 in this package that is almost always the error returns.",
+    "why": "`go tool cover -func` reports **75%** for this unexported function at internal/settle/metrics.go:197. The uncovered statements are the branches a test never drives, which in this repository are overwhelmingly the error returns \u2014 exactly what CLAUDE.md \u00a78 requires be tested: \u201cEvery error path tested, not just happy paths.\u201d",
+    "criteria": [
+      "lastChainReadSeconds at internal/settle/metrics.go:197 reports materially higher coverage, and the before and after numbers appear in the PR description",
+      "Every error return in the function is exercised by a test that asserts the error, matching sentinels with `errors.Is` where the package defines one",
+      "Tests are table-driven with subtests via `t.Run`, per CLAUDE.md \u00a78",
+      "No existing test is weakened or deleted to raise the number"
+    ],
+    "guidance": [
+      "Read the function's doc comment first \u2014 this repository records design decisions there, and several error paths exist for reasons the comment explains.",
+      "Run `go test ./internal/settle/ -coverprofile=cover.out && go tool cover -func=cover.out | grep lastChainReadSeconds` to see the number move.",
+      "This package's tests need Postgres (`docker compose up -d postgres`). `scripts/test-ci.sh` fails CI on a skipped test, so a test that silently skips is not a fix."
+    ],
+    "entry_point": "internal/settle/metrics.go"
+  },
+  {
+    "title": "test(stellar): cover the untested branches of randomNonce",
+    "complexity": "low",
+    "area": "stellar",
+    "description": "randomNonce at internal/stellar/invoke.go:282 measures 75% coverage. Cover the branches no test reaches \u2014 in this package that is almost always the error returns.",
+    "why": "`go tool cover -func` reports **75%** for this unexported function at internal/stellar/invoke.go:282. The uncovered statements are the branches a test never drives, which in this repository are overwhelmingly the error returns \u2014 exactly what CLAUDE.md \u00a78 requires be tested: \u201cEvery error path tested, not just happy paths.\u201d",
+    "criteria": [
+      "randomNonce at internal/stellar/invoke.go:282 reports materially higher coverage, and the before and after numbers appear in the PR description",
+      "Every error return in the function is exercised by a test that asserts the error, matching sentinels with `errors.Is` where the package defines one",
+      "Tests are table-driven with subtests via `t.Run`, per CLAUDE.md \u00a78",
+      "No existing test is weakened or deleted to raise the number"
+    ],
+    "guidance": [
+      "Read the function's doc comment first \u2014 this repository records design decisions there, and several error paths exist for reasons the comment explains.",
+      "Run `go test ./internal/stellar/ -coverprofile=cover.out && go tool cover -func=cover.out | grep randomNonce` to see the number move.",
+      "Mock only the Soroban RPC boundary, with recorded responses under `testdata/`, per CLAUDE.md \u00a78 \u2014 no live network call."
+    ],
+    "entry_point": "internal/stellar/invoke.go",
+    "good_first_issue": true
+  },
+  {
+    "title": "test(stellar): cover the untested branches of accountIDFromAddress",
+    "complexity": "low",
+    "area": "stellar",
+    "description": "accountIDFromAddress at internal/stellar/invoke.go:547 measures 75% coverage. Cover the branches no test reaches \u2014 in this package that is almost always the error returns.",
+    "why": "`go tool cover -func` reports **75%** for this unexported function at internal/stellar/invoke.go:547. The uncovered statements are the branches a test never drives, which in this repository are overwhelmingly the error returns \u2014 exactly what CLAUDE.md \u00a78 requires be tested: \u201cEvery error path tested, not just happy paths.\u201d",
+    "criteria": [
+      "accountIDFromAddress at internal/stellar/invoke.go:547 reports materially higher coverage, and the before and after numbers appear in the PR description",
+      "Every error return in the function is exercised by a test that asserts the error, matching sentinels with `errors.Is` where the package defines one",
+      "Tests are table-driven with subtests via `t.Run`, per CLAUDE.md \u00a78",
+      "No existing test is weakened or deleted to raise the number"
+    ],
+    "guidance": [
+      "Read the function's doc comment first \u2014 this repository records design decisions there, and several error paths exist for reasons the comment explains.",
+      "Run `go test ./internal/stellar/ -coverprofile=cover.out && go tool cover -func=cover.out | grep accountIDFromAddress` to see the number move.",
+      "Mock only the Soroban RPC boundary, with recorded responses under `testdata/`, per CLAUDE.md \u00a78 \u2014 no live network call."
+    ],
+    "entry_point": "internal/stellar/invoke.go",
+    "good_first_issue": true
+  },
+  {
+    "title": "test(stellar): cover the untested branches of decodeProtocol",
+    "complexity": "low",
+    "area": "stellar",
+    "description": "decodeProtocol at internal/stellar/registry.go:360 measures 75% coverage. Cover the branches no test reaches \u2014 in this package that is almost always the error returns.",
+    "why": "`go tool cover -func` reports **75%** for this unexported function at internal/stellar/registry.go:360. The uncovered statements are the branches a test never drives, which in this repository are overwhelmingly the error returns \u2014 exactly what CLAUDE.md \u00a78 requires be tested: \u201cEvery error path tested, not just happy paths.\u201d",
+    "criteria": [
+      "decodeProtocol at internal/stellar/registry.go:360 reports materially higher coverage, and the before and after numbers appear in the PR description",
+      "Every error return in the function is exercised by a test that asserts the error, matching sentinels with `errors.Is` where the package defines one",
+      "Tests are table-driven with subtests via `t.Run`, per CLAUDE.md \u00a78",
+      "No existing test is weakened or deleted to raise the number"
+    ],
+    "guidance": [
+      "Read the function's doc comment first \u2014 this repository records design decisions there, and several error paths exist for reasons the comment explains.",
+      "Run `go test ./internal/stellar/ -coverprofile=cover.out && go tool cover -func=cover.out | grep decodeProtocol` to see the number move.",
+      "Mock only the Soroban RPC boundary, with recorded responses under `testdata/`, per CLAUDE.md \u00a78 \u2014 no live network call."
+    ],
+    "entry_point": "internal/stellar/registry.go",
+    "good_first_issue": true
+  },
+  {
+    "title": "test(stellar): cover the untested branches of decodeStatus",
+    "complexity": "low",
+    "area": "stellar",
+    "description": "decodeStatus at internal/stellar/registry.go:368 measures 75% coverage. Cover the branches no test reaches \u2014 in this package that is almost always the error returns.",
+    "why": "`go tool cover -func` reports **75%** for this unexported function at internal/stellar/registry.go:368. The uncovered statements are the branches a test never drives, which in this repository are overwhelmingly the error returns \u2014 exactly what CLAUDE.md \u00a78 requires be tested: \u201cEvery error path tested, not just happy paths.\u201d",
+    "criteria": [
+      "decodeStatus at internal/stellar/registry.go:368 reports materially higher coverage, and the before and after numbers appear in the PR description",
+      "Every error return in the function is exercised by a test that asserts the error, matching sentinels with `errors.Is` where the package defines one",
+      "Tests are table-driven with subtests via `t.Run`, per CLAUDE.md \u00a78",
+      "No existing test is weakened or deleted to raise the number"
+    ],
+    "guidance": [
+      "Read the function's doc comment first \u2014 this repository records design decisions there, and several error paths exist for reasons the comment explains.",
+      "Run `go test ./internal/stellar/ -coverprofile=cover.out && go tool cover -func=cover.out | grep decodeStatus` to see the number move.",
+      "Mock only the Soroban RPC boundary, with recorded responses under `testdata/`, per CLAUDE.md \u00a78 \u2014 no live network call."
+    ],
+    "entry_point": "internal/stellar/registry.go",
+    "good_first_issue": true
+  },
+  {
+    "title": "test(stellar): cover the untested branches of decodeBytes32",
+    "complexity": "low",
+    "area": "stellar",
+    "description": "decodeBytes32 at internal/stellar/registry.go:397 measures 75% coverage. Cover the branches no test reaches \u2014 in this package that is almost always the error returns.",
+    "why": "`go tool cover -func` reports **75%** for this unexported function at internal/stellar/registry.go:397. The uncovered statements are the branches a test never drives, which in this repository are overwhelmingly the error returns \u2014 exactly what CLAUDE.md \u00a78 requires be tested: \u201cEvery error path tested, not just happy paths.\u201d",
+    "criteria": [
+      "decodeBytes32 at internal/stellar/registry.go:397 reports materially higher coverage, and the before and after numbers appear in the PR description",
+      "Every error return in the function is exercised by a test that asserts the error, matching sentinels with `errors.Is` where the package defines one",
+      "Tests are table-driven with subtests via `t.Run`, per CLAUDE.md \u00a78",
+      "No existing test is weakened or deleted to raise the number"
+    ],
+    "guidance": [
+      "Read the function's doc comment first \u2014 this repository records design decisions there, and several error paths exist for reasons the comment explains.",
+      "Run `go test ./internal/stellar/ -coverprofile=cover.out && go tool cover -func=cover.out | grep decodeBytes32` to see the number move.",
+      "Mock only the Soroban RPC boundary, with recorded responses under `testdata/`, per CLAUDE.md \u00a78 \u2014 no live network call."
+    ],
+    "entry_point": "internal/stellar/registry.go",
+    "good_first_issue": true
+  },
+  {
+    "title": "test(stellar): cover the untested branches of GetEvents",
+    "complexity": "low",
+    "area": "stellar",
+    "description": "GetEvents at internal/stellar/rpc.go:191 measures 75% coverage. Cover the branches no test reaches \u2014 in this package that is almost always the error returns.",
+    "why": "`go tool cover -func` reports **75%** for this exported function at internal/stellar/rpc.go:191. The uncovered statements are the branches a test never drives, which in this repository are overwhelmingly the error returns \u2014 exactly what CLAUDE.md \u00a78 requires be tested: \u201cEvery error path tested, not just happy paths.\u201d",
+    "criteria": [
+      "GetEvents at internal/stellar/rpc.go:191 reports materially higher coverage, and the before and after numbers appear in the PR description",
+      "Every error return in the function is exercised by a test that asserts the error, matching sentinels with `errors.Is` where the package defines one",
+      "Tests are table-driven with subtests via `t.Run`, per CLAUDE.md \u00a78",
+      "No existing test is weakened or deleted to raise the number"
+    ],
+    "guidance": [
+      "Read the function's doc comment first \u2014 this repository records design decisions there, and several error paths exist for reasons the comment explains.",
+      "Run `go test ./internal/stellar/ -coverprofile=cover.out && go tool cover -func=cover.out | grep GetEvents` to see the number move.",
+      "Mock only the Soroban RPC boundary, with recorded responses under `testdata/`, per CLAUDE.md \u00a78 \u2014 no live network call."
+    ],
+    "entry_point": "internal/stellar/rpc.go",
+    "good_first_issue": true
+  },
+  {
+    "title": "test(stellar): cover the untested branches of SimulateTransaction",
+    "complexity": "low",
+    "area": "stellar",
+    "description": "SimulateTransaction at internal/stellar/rpc.go:290 measures 75% coverage. Cover the branches no test reaches \u2014 in this package that is almost always the error returns.",
+    "why": "`go tool cover -func` reports **75%** for this exported function at internal/stellar/rpc.go:290. The uncovered statements are the branches a test never drives, which in this repository are overwhelmingly the error returns \u2014 exactly what CLAUDE.md \u00a78 requires be tested: \u201cEvery error path tested, not just happy paths.\u201d",
+    "criteria": [
+      "SimulateTransaction at internal/stellar/rpc.go:290 reports materially higher coverage, and the before and after numbers appear in the PR description",
+      "Every error return in the function is exercised by a test that asserts the error, matching sentinels with `errors.Is` where the package defines one",
+      "Tests are table-driven with subtests via `t.Run`, per CLAUDE.md \u00a78",
+      "No existing test is weakened or deleted to raise the number"
+    ],
+    "guidance": [
+      "Read the function's doc comment first \u2014 this repository records design decisions there, and several error paths exist for reasons the comment explains.",
+      "Run `go test ./internal/stellar/ -coverprofile=cover.out && go tool cover -func=cover.out | grep SimulateTransaction` to see the number move.",
+      "Mock only the Soroban RPC boundary, with recorded responses under `testdata/`, per CLAUDE.md \u00a78 \u2014 no live network call."
+    ],
+    "entry_point": "internal/stellar/rpc.go",
+    "good_first_issue": true
+  },
+  {
+    "title": "test(stellar): cover the untested branches of DecodeAddress",
+    "complexity": "low",
+    "area": "stellar",
+    "description": "DecodeAddress at internal/stellar/xdr.go:261 measures 75% coverage. Cover the branches no test reaches \u2014 in this package that is almost always the error returns.",
+    "why": "`go tool cover -func` reports **75%** for this exported function at internal/stellar/xdr.go:261. The uncovered statements are the branches a test never drives, which in this repository are overwhelmingly the error returns \u2014 exactly what CLAUDE.md \u00a78 requires be tested: \u201cEvery error path tested, not just happy paths.\u201d",
+    "criteria": [
+      "DecodeAddress at internal/stellar/xdr.go:261 reports materially higher coverage, and the before and after numbers appear in the PR description",
+      "Every error return in the function is exercised by a test that asserts the error, matching sentinels with `errors.Is` where the package defines one",
+      "Tests are table-driven with subtests via `t.Run`, per CLAUDE.md \u00a78",
+      "No existing test is weakened or deleted to raise the number"
+    ],
+    "guidance": [
+      "Read the function's doc comment first \u2014 this repository records design decisions there, and several error paths exist for reasons the comment explains.",
+      "Run `go test ./internal/stellar/ -coverprofile=cover.out && go tool cover -func=cover.out | grep DecodeAddress` to see the number move.",
+      "Mock only the Soroban RPC boundary, with recorded responses under `testdata/`, per CLAUDE.md \u00a78 \u2014 no live network call."
+    ],
+    "entry_point": "internal/stellar/xdr.go",
+    "good_first_issue": true
+  },
+  {
+    "title": "test(stellar): cover the untested branches of MapField",
+    "complexity": "low",
+    "area": "stellar",
+    "description": "MapField at internal/stellar/xdr.go:314 measures 75% coverage. Cover the branches no test reaches \u2014 in this package that is almost always the error returns.",
+    "why": "`go tool cover -func` reports **75%** for this exported function at internal/stellar/xdr.go:314. The uncovered statements are the branches a test never drives, which in this repository are overwhelmingly the error returns \u2014 exactly what CLAUDE.md \u00a78 requires be tested: \u201cEvery error path tested, not just happy paths.\u201d",
+    "criteria": [
+      "MapField at internal/stellar/xdr.go:314 reports materially higher coverage, and the before and after numbers appear in the PR description",
+      "Every error return in the function is exercised by a test that asserts the error, matching sentinels with `errors.Is` where the package defines one",
+      "Tests are table-driven with subtests via `t.Run`, per CLAUDE.md \u00a78",
+      "No existing test is weakened or deleted to raise the number"
+    ],
+    "guidance": [
+      "Read the function's doc comment first \u2014 this repository records design decisions there, and several error paths exist for reasons the comment explains.",
+      "Run `go test ./internal/stellar/ -coverprofile=cover.out && go tool cover -func=cover.out | grep MapField` to see the number move.",
+      "Mock only the Soroban RPC boundary, with recorded responses under `testdata/`, per CLAUDE.md \u00a78 \u2014 no live network call."
+    ],
+    "entry_point": "internal/stellar/xdr.go",
+    "good_first_issue": true
+  },
+  {
+    "title": "test(stellar): cover the untested branches of MarshalScValBase64",
+    "complexity": "low",
+    "area": "stellar",
+    "description": "MarshalScValBase64 at internal/stellar/xdr.go:326 measures 75% coverage. Cover the branches no test reaches \u2014 in this package that is almost always the error returns.",
+    "why": "`go tool cover -func` reports **75%** for this exported function at internal/stellar/xdr.go:326. The uncovered statements are the branches a test never drives, which in this repository are overwhelmingly the error returns \u2014 exactly what CLAUDE.md \u00a78 requires be tested: \u201cEvery error path tested, not just happy paths.\u201d",
+    "criteria": [
+      "MarshalScValBase64 at internal/stellar/xdr.go:326 reports materially higher coverage, and the before and after numbers appear in the PR description",
+      "Every error return in the function is exercised by a test that asserts the error, matching sentinels with `errors.Is` where the package defines one",
+      "Tests are table-driven with subtests via `t.Run`, per CLAUDE.md \u00a78",
+      "No existing test is weakened or deleted to raise the number"
+    ],
+    "guidance": [
+      "Read the function's doc comment first \u2014 this repository records design decisions there, and several error paths exist for reasons the comment explains.",
+      "Run `go test ./internal/stellar/ -coverprofile=cover.out && go tool cover -func=cover.out | grep MarshalScValBase64` to see the number move.",
+      "Mock only the Soroban RPC boundary, with recorded responses under `testdata/`, per CLAUDE.md \u00a78 \u2014 no live network call."
+    ],
+    "entry_point": "internal/stellar/xdr.go",
+    "good_first_issue": true
+  },
+  {
+    "title": "test(store): cover the untested branches of Migrations",
+    "complexity": "low",
+    "area": "store",
+    "description": "Migrations at internal/store/migrations_fs.go:18 measures 75% coverage. Cover the branches no test reaches \u2014 in this package that is almost always the error returns.",
+    "why": "`go tool cover -func` reports **75%** for this exported function at internal/store/migrations_fs.go:18. The uncovered statements are the branches a test never drives, which in this repository are overwhelmingly the error returns \u2014 exactly what CLAUDE.md \u00a78 requires be tested: \u201cEvery error path tested, not just happy paths.\u201d",
+    "criteria": [
+      "Migrations at internal/store/migrations_fs.go:18 reports materially higher coverage, and the before and after numbers appear in the PR description",
+      "Every error return in the function is exercised by a test that asserts the error, matching sentinels with `errors.Is` where the package defines one",
+      "Tests are table-driven with subtests via `t.Run`, per CLAUDE.md \u00a78",
+      "No existing test is weakened or deleted to raise the number"
+    ],
+    "guidance": [
+      "Read the function's doc comment first \u2014 this repository records design decisions there, and several error paths exist for reasons the comment explains.",
+      "Run `go test ./internal/store/ -coverprofile=cover.out && go tool cover -func=cover.out | grep Migrations` to see the number move.",
+      "This package's tests need Postgres (`docker compose up -d postgres`). `scripts/test-ci.sh` fails CI on a skipped test, so a test that silently skips is not a fix."
+    ],
+    "entry_point": "internal/store/migrations_fs.go"
+  },
+  {
+    "title": "test(pricebook): cover the untested branches of Fetch",
+    "complexity": "low",
+    "area": "pricebook",
+    "description": "Fetch at internal/pricebook/fetch.go:44 measures 76.9% coverage. Cover the branches no test reaches \u2014 in this package that is almost always the error returns.",
+    "why": "`go tool cover -func` reports **76.9%** for this exported function at internal/pricebook/fetch.go:44. The uncovered statements are the branches a test never drives, which in this repository are overwhelmingly the error returns \u2014 exactly what CLAUDE.md \u00a78 requires be tested: \u201cEvery error path tested, not just happy paths.\u201d",
+    "criteria": [
+      "Fetch at internal/pricebook/fetch.go:44 reports materially higher coverage, and the before and after numbers appear in the PR description",
+      "Every error return in the function is exercised by a test that asserts the error, matching sentinels with `errors.Is` where the package defines one",
+      "Tests are table-driven with subtests via `t.Run`, per CLAUDE.md \u00a78",
+      "No existing test is weakened or deleted to raise the number"
+    ],
+    "guidance": [
+      "Read the function's doc comment first \u2014 this repository records design decisions there, and several error paths exist for reasons the comment explains.",
+      "Run `go test ./internal/pricebook/ -coverprofile=cover.out && go tool cover -func=cover.out | grep Fetch` to see the number move.",
+      "Mock only the Soroban RPC boundary, with recorded responses under `testdata/`, per CLAUDE.md \u00a78 \u2014 no live network call."
+    ],
+    "entry_point": "internal/pricebook/fetch.go"
+  },
+  {
+    "title": "test(settle): cover the untested branches of resolved",
+    "complexity": "low",
+    "area": "settle",
+    "description": "resolved at internal/settle/retry.go:99 measures 76.9% coverage. Cover the branches no test reaches \u2014 in this package that is almost always the error returns.",
+    "why": "`go tool cover -func` reports **76.9%** for this unexported function at internal/settle/retry.go:99. The uncovered statements are the branches a test never drives, which in this repository are overwhelmingly the error returns \u2014 exactly what CLAUDE.md \u00a78 requires be tested: \u201cEvery error path tested, not just happy paths.\u201d",
+    "criteria": [
+      "resolved at internal/settle/retry.go:99 reports materially higher coverage, and the before and after numbers appear in the PR description",
+      "Every error return in the function is exercised by a test that asserts the error, matching sentinels with `errors.Is` where the package defines one",
+      "Tests are table-driven with subtests via `t.Run`, per CLAUDE.md \u00a78",
+      "No existing test is weakened or deleted to raise the number"
+    ],
+    "guidance": [
+      "Read the function's doc comment first \u2014 this repository records design decisions there, and several error paths exist for reasons the comment explains.",
+      "Run `go test ./internal/settle/ -coverprofile=cover.out && go tool cover -func=cover.out | grep resolved` to see the number move.",
+      "This package's tests need Postgres (`docker compose up -d postgres`). `scripts/test-ci.sh` fails CI on a skipped test, so a test that silently skips is not a fix."
+    ],
+    "entry_point": "internal/settle/retry.go"
+  },
+  {
+    "title": "test(store): cover the untested branches of appliedVersions",
+    "complexity": "low",
+    "area": "store",
+    "description": "appliedVersions at internal/store/migrate.go:170 measures 76.9% coverage. Cover the branches no test reaches \u2014 in this package that is almost always the error returns.",
+    "why": "`go tool cover -func` reports **76.9%** for this unexported function at internal/store/migrate.go:170. The uncovered statements are the branches a test never drives, which in this repository are overwhelmingly the error returns \u2014 exactly what CLAUDE.md \u00a78 requires be tested: \u201cEvery error path tested, not just happy paths.\u201d",
+    "criteria": [
+      "appliedVersions at internal/store/migrate.go:170 reports materially higher coverage, and the before and after numbers appear in the PR description",
+      "Every error return in the function is exercised by a test that asserts the error, matching sentinels with `errors.Is` where the package defines one",
+      "Tests are table-driven with subtests via `t.Run`, per CLAUDE.md \u00a78",
+      "No existing test is weakened or deleted to raise the number"
+    ],
+    "guidance": [
+      "Read the function's doc comment first \u2014 this repository records design decisions there, and several error paths exist for reasons the comment explains.",
+      "Run `go test ./internal/store/ -coverprofile=cover.out && go tool cover -func=cover.out | grep appliedVersions` to see the number move.",
+      "This package's tests need Postgres (`docker compose up -d postgres`). `scripts/test-ci.sh` fails CI on a skipped test, so a test that silently skips is not a fix."
+    ],
+    "entry_point": "internal/store/migrate.go"
+  },
+  {
+    "title": "test(settler): cover the untested branches of run",
+    "complexity": "low",
+    "area": "workspace",
+    "description": "run at cmd/settler/main.go:55 measures 77% coverage. Cover the branches no test reaches \u2014 in this package that is almost always the error returns.",
+    "why": "`go tool cover -func` reports **77%** for this unexported function at cmd/settler/main.go:55. The uncovered statements are the branches a test never drives, which in this repository are overwhelmingly the error returns \u2014 exactly what CLAUDE.md \u00a78 requires be tested: \u201cEvery error path tested, not just happy paths.\u201d",
+    "criteria": [
+      "run at cmd/settler/main.go:55 reports materially higher coverage, and the before and after numbers appear in the PR description",
+      "Every error return in the function is exercised by a test that asserts the error, matching sentinels with `errors.Is` where the package defines one",
+      "Tests are table-driven with subtests via `t.Run`, per CLAUDE.md \u00a78",
+      "No existing test is weakened or deleted to raise the number"
+    ],
+    "guidance": [
+      "Read the function's doc comment first \u2014 this repository records design decisions there, and several error paths exist for reasons the comment explains.",
+      "Run `go test ./cmd/settler/ -coverprofile=cover.out && go tool cover -func=cover.out | grep run` to see the number move.",
+      "Mock only the Soroban RPC boundary, with recorded responses under `testdata/`, per CLAUDE.md \u00a78 \u2014 no live network call."
+    ],
+    "entry_point": "cmd/settler/main.go"
+  },
+  {
+    "title": "test(indexer): cover the untested branches of applyChannelClose",
+    "complexity": "low",
+    "area": "indexer",
+    "description": "applyChannelClose at internal/indexer/channels.go:106 measures 77.8% coverage. Cover the branches no test reaches \u2014 in this package that is almost always the error returns.",
+    "why": "`go tool cover -func` reports **77.8%** for this unexported function at internal/indexer/channels.go:106. The uncovered statements are the branches a test never drives, which in this repository are overwhelmingly the error returns \u2014 exactly what CLAUDE.md \u00a78 requires be tested: \u201cEvery error path tested, not just happy paths.\u201d",
+    "criteria": [
+      "applyChannelClose at internal/indexer/channels.go:106 reports materially higher coverage, and the before and after numbers appear in the PR description",
+      "Every error return in the function is exercised by a test that asserts the error, matching sentinels with `errors.Is` where the package defines one",
+      "Tests are table-driven with subtests via `t.Run`, per CLAUDE.md \u00a78",
+      "No existing test is weakened or deleted to raise the number"
+    ],
+    "guidance": [
+      "Read the function's doc comment first \u2014 this repository records design decisions there, and several error paths exist for reasons the comment explains.",
+      "Run `go test ./internal/indexer/ -coverprofile=cover.out && go tool cover -func=cover.out | grep applyChannelClose` to see the number move.",
+      "This package's tests need Postgres (`docker compose up -d postgres`). `scripts/test-ci.sh` fails CI on a skipped test, so a test that silently skips is not a fix."
+    ],
+    "entry_point": "internal/indexer/channels.go"
+  },
+  {
+    "title": "test(indexer): cover the untested branches of ServeHTTP",
+    "complexity": "low",
+    "area": "indexer",
+    "description": "ServeHTTP at internal/indexer/metrics.go:22 measures 77.8% coverage. Cover the branches no test reaches \u2014 in this package that is almost always the error returns.",
+    "why": "`go tool cover -func` reports **77.8%** for this exported function at internal/indexer/metrics.go:22. The uncovered statements are the branches a test never drives, which in this repository are overwhelmingly the error returns \u2014 exactly what CLAUDE.md \u00a78 requires be tested: \u201cEvery error path tested, not just happy paths.\u201d",
+    "criteria": [
+      "ServeHTTP at internal/indexer/metrics.go:22 reports materially higher coverage, and the before and after numbers appear in the PR description",
+      "Every error return in the function is exercised by a test that asserts the error, matching sentinels with `errors.Is` where the package defines one",
+      "Tests are table-driven with subtests via `t.Run`, per CLAUDE.md \u00a78",
+      "No existing test is weakened or deleted to raise the number"
+    ],
+    "guidance": [
+      "Read the function's doc comment first \u2014 this repository records design decisions there, and several error paths exist for reasons the comment explains.",
+      "Run `go test ./internal/indexer/ -coverprofile=cover.out && go tool cover -func=cover.out | grep ServeHTTP` to see the number move.",
+      "This package's tests need Postgres (`docker compose up -d postgres`). `scripts/test-ci.sh` fails CI on a skipped test, so a test that silently skips is not a fix."
+    ],
+    "entry_point": "internal/indexer/metrics.go"
+  },
+  {
+    "title": "test(meter): cover the untested branches of AnchorPeriod",
+    "complexity": "low",
+    "area": "meter",
+    "description": "AnchorPeriod at internal/meter/anchor.go:479 measures 77.8% coverage. Cover the branches no test reaches \u2014 in this package that is almost always the error returns.",
+    "why": "`go tool cover -func` reports **77.8%** for this exported function at internal/meter/anchor.go:479. The uncovered statements are the branches a test never drives, which in this repository are overwhelmingly the error returns \u2014 exactly what CLAUDE.md \u00a78 requires be tested: \u201cEvery error path tested, not just happy paths.\u201d",
+    "criteria": [
+      "AnchorPeriod at internal/meter/anchor.go:479 reports materially higher coverage, and the before and after numbers appear in the PR description",
+      "Every error return in the function is exercised by a test that asserts the error, matching sentinels with `errors.Is` where the package defines one",
+      "Tests are table-driven with subtests via `t.Run`, per CLAUDE.md \u00a78",
+      "No existing test is weakened or deleted to raise the number"
+    ],
+    "guidance": [
+      "Read the function's doc comment first \u2014 this repository records design decisions there, and several error paths exist for reasons the comment explains.",
+      "Run `go test ./internal/meter/ -coverprofile=cover.out && go tool cover -func=cover.out | grep AnchorPeriod` to see the number move.",
+      "This package's tests need Postgres (`docker compose up -d postgres`). `scripts/test-ci.sh` fails CI on a skipped test, so a test that silently skips is not a fix."
+    ],
+    "entry_point": "internal/meter/anchor.go"
+  },
+  {
+    "title": "test(meter): cover the untested branches of closeBoundaryFor",
+    "complexity": "low",
+    "area": "meter",
+    "description": "closeBoundaryFor at internal/meter/period.go:195 measures 77.8% coverage. Cover the branches no test reaches \u2014 in this package that is almost always the error returns.",
+    "why": "`go tool cover -func` reports **77.8%** for this unexported function at internal/meter/period.go:195. The uncovered statements are the branches a test never drives, which in this repository are overwhelmingly the error returns \u2014 exactly what CLAUDE.md \u00a78 requires be tested: \u201cEvery error path tested, not just happy paths.\u201d",
+    "criteria": [
+      "closeBoundaryFor at internal/meter/period.go:195 reports materially higher coverage, and the before and after numbers appear in the PR description",
+      "Every error return in the function is exercised by a test that asserts the error, matching sentinels with `errors.Is` where the package defines one",
+      "Tests are table-driven with subtests via `t.Run`, per CLAUDE.md \u00a78",
+      "No existing test is weakened or deleted to raise the number"
+    ],
+    "guidance": [
+      "Read the function's doc comment first \u2014 this repository records design decisions there, and several error paths exist for reasons the comment explains.",
+      "Run `go test ./internal/meter/ -coverprofile=cover.out && go tool cover -func=cover.out | grep closeBoundaryFor` to see the number move.",
+      "This package's tests need Postgres (`docker compose up -d postgres`). `scripts/test-ci.sh` fails CI on a skipped test, so a test that silently skips is not a fix."
+    ],
+    "entry_point": "internal/meter/period.go"
+  },
+  {
+    "title": "test(stellar): cover the untested branches of SimulateCall",
+    "complexity": "low",
+    "area": "stellar",
+    "description": "SimulateCall at internal/stellar/invoke.go:57 measures 77.8% coverage. Cover the branches no test reaches \u2014 in this package that is almost always the error returns.",
+    "why": "`go tool cover -func` reports **77.8%** for this exported function at internal/stellar/invoke.go:57. The uncovered statements are the branches a test never drives, which in this repository are overwhelmingly the error returns \u2014 exactly what CLAUDE.md \u00a78 requires be tested: \u201cEvery error path tested, not just happy paths.\u201d",
+    "criteria": [
+      "SimulateCall at internal/stellar/invoke.go:57 reports materially higher coverage, and the before and after numbers appear in the PR description",
+      "Every error return in the function is exercised by a test that asserts the error, matching sentinels with `errors.Is` where the package defines one",
+      "Tests are table-driven with subtests via `t.Run`, per CLAUDE.md \u00a78",
+      "No existing test is weakened or deleted to raise the number"
+    ],
+    "guidance": [
+      "Read the function's doc comment first \u2014 this repository records design decisions there, and several error paths exist for reasons the comment explains.",
+      "Run `go test ./internal/stellar/ -coverprofile=cover.out && go tool cover -func=cover.out | grep SimulateCall` to see the number move.",
+      "Mock only the Soroban RPC boundary, with recorded responses under `testdata/`, per CLAUDE.md \u00a78 \u2014 no live network call."
+    ],
+    "entry_point": "internal/stellar/invoke.go",
+    "good_first_issue": true
+  },
+  {
+    "title": "test(meter): cover the untested branches of fetchRequests",
+    "complexity": "low",
+    "area": "meter",
+    "description": "fetchRequests at internal/meter/anchor.go:160 measures 79.2% coverage. Cover the branches no test reaches \u2014 in this package that is almost always the error returns.",
+    "why": "`go tool cover -func` reports **79.2%** for this unexported function at internal/meter/anchor.go:160. The uncovered statements are the branches a test never drives, which in this repository are overwhelmingly the error returns \u2014 exactly what CLAUDE.md \u00a78 requires be tested: \u201cEvery error path tested, not just happy paths.\u201d",
+    "criteria": [
+      "fetchRequests at internal/meter/anchor.go:160 reports materially higher coverage, and the before and after numbers appear in the PR description",
+      "Every error return in the function is exercised by a test that asserts the error, matching sentinels with `errors.Is` where the package defines one",
+      "Tests are table-driven with subtests via `t.Run`, per CLAUDE.md \u00a78",
+      "No existing test is weakened or deleted to raise the number"
+    ],
+    "guidance": [
+      "Read the function's doc comment first \u2014 this repository records design decisions there, and several error paths exist for reasons the comment explains.",
+      "Run `go test ./internal/meter/ -coverprofile=cover.out && go tool cover -func=cover.out | grep fetchRequests` to see the number move.",
+      "This package's tests need Postgres (`docker compose up -d postgres`). `scripts/test-ci.sh` fails CI on a skipped test, so a test that silently skips is not a fix."
+    ],
+    "entry_point": "internal/meter/anchor.go"
+  },
+  {
+    "title": "test(collector): cover the untested branches of run",
+    "complexity": "low",
+    "area": "workspace",
+    "description": "run at cmd/collector/main.go:68 measures 79.8% coverage. Cover the branches no test reaches \u2014 in this package that is almost always the error returns.",
+    "why": "`go tool cover -func` reports **79.8%** for this unexported function at cmd/collector/main.go:68. The uncovered statements are the branches a test never drives, which in this repository are overwhelmingly the error returns \u2014 exactly what CLAUDE.md \u00a78 requires be tested: \u201cEvery error path tested, not just happy paths.\u201d",
+    "criteria": [
+      "run at cmd/collector/main.go:68 reports materially higher coverage, and the before and after numbers appear in the PR description",
+      "Every error return in the function is exercised by a test that asserts the error, matching sentinels with `errors.Is` where the package defines one",
+      "Tests are table-driven with subtests via `t.Run`, per CLAUDE.md \u00a78",
+      "No existing test is weakened or deleted to raise the number"
+    ],
+    "guidance": [
+      "Read the function's doc comment first \u2014 this repository records design decisions there, and several error paths exist for reasons the comment explains.",
+      "Run `go test ./cmd/collector/ -coverprofile=cover.out && go tool cover -func=cover.out | grep run` to see the number move.",
+      "Mock only the Soroban RPC boundary, with recorded responses under `testdata/`, per CLAUDE.md \u00a78 \u2014 no live network call."
+    ],
+    "entry_point": "cmd/collector/main.go"
+  },
+  {
+    "title": "test(indexer): cover the untested branches of applyChannelOpen",
+    "complexity": "low",
+    "area": "indexer",
+    "description": "applyChannelOpen at internal/indexer/channels.go:67 measures 80% coverage. Cover the branches no test reaches \u2014 in this package that is almost always the error returns.",
+    "why": "`go tool cover -func` reports **80%** for this unexported function at internal/indexer/channels.go:67. The uncovered statements are the branches a test never drives, which in this repository are overwhelmingly the error returns \u2014 exactly what CLAUDE.md \u00a78 requires be tested: \u201cEvery error path tested, not just happy paths.\u201d",
+    "criteria": [
+      "applyChannelOpen at internal/indexer/channels.go:67 reports materially higher coverage, and the before and after numbers appear in the PR description",
+      "Every error return in the function is exercised by a test that asserts the error, matching sentinels with `errors.Is` where the package defines one",
+      "Tests are table-driven with subtests via `t.Run`, per CLAUDE.md \u00a78",
+      "No existing test is weakened or deleted to raise the number"
+    ],
+    "guidance": [
+      "Read the function's doc comment first \u2014 this repository records design decisions there, and several error paths exist for reasons the comment explains.",
+      "Run `go test ./internal/indexer/ -coverprofile=cover.out && go tool cover -func=cover.out | grep applyChannelOpen` to see the number move.",
+      "This package's tests need Postgres (`docker compose up -d postgres`). `scripts/test-ci.sh` fails CI on a skipped test, so a test that silently skips is not a fix."
+    ],
+    "entry_point": "internal/indexer/channels.go"
+  },
+  {
+    "title": "test(indexer): cover the untested branches of applyChannelWithdraw",
+    "complexity": "low",
+    "area": "indexer",
+    "description": "applyChannelWithdraw at internal/indexer/channels.go:147 measures 80% coverage. Cover the branches no test reaches \u2014 in this package that is almost always the error returns.",
+    "why": "`go tool cover -func` reports **80%** for this unexported function at internal/indexer/channels.go:147. The uncovered statements are the branches a test never drives, which in this repository are overwhelmingly the error returns \u2014 exactly what CLAUDE.md \u00a78 requires be tested: \u201cEvery error path tested, not just happy paths.\u201d",
+    "criteria": [
+      "applyChannelWithdraw at internal/indexer/channels.go:147 reports materially higher coverage, and the before and after numbers appear in the PR description",
+      "Every error return in the function is exercised by a test that asserts the error, matching sentinels with `errors.Is` where the package defines one",
+      "Tests are table-driven with subtests via `t.Run`, per CLAUDE.md \u00a78",
+      "No existing test is weakened or deleted to raise the number"
+    ],
+    "guidance": [
+      "Read the function's doc comment first \u2014 this repository records design decisions there, and several error paths exist for reasons the comment explains.",
+      "Run `go test ./internal/indexer/ -coverprofile=cover.out && go tool cover -func=cover.out | grep applyChannelWithdraw` to see the number move.",
+      "This package's tests need Postgres (`docker compose up -d postgres`). `scripts/test-ci.sh` fails CI on a skipped test, so a test that silently skips is not a fix."
+    ],
+    "entry_point": "internal/indexer/channels.go"
+  },
+  {
+    "title": "test(meter): cover the untested branches of protocolFor",
+    "complexity": "low",
+    "area": "meter",
+    "description": "protocolFor at internal/meter/anchor.go:57 measures 80% coverage. Cover the branches no test reaches \u2014 in this package that is almost always the error returns.",
+    "why": "`go tool cover -func` reports **80%** for this unexported function at internal/meter/anchor.go:57. The uncovered statements are the branches a test never drives, which in this repository are overwhelmingly the error returns \u2014 exactly what CLAUDE.md \u00a78 requires be tested: \u201cEvery error path tested, not just happy paths.\u201d",
+    "criteria": [
+      "protocolFor at internal/meter/anchor.go:57 reports materially higher coverage, and the before and after numbers appear in the PR description",
+      "Every error return in the function is exercised by a test that asserts the error, matching sentinels with `errors.Is` where the package defines one",
+      "Tests are table-driven with subtests via `t.Run`, per CLAUDE.md \u00a78",
+      "No existing test is weakened or deleted to raise the number"
+    ],
+    "guidance": [
+      "Read the function's doc comment first \u2014 this repository records design decisions there, and several error paths exist for reasons the comment explains.",
+      "Run `go test ./internal/meter/ -coverprofile=cover.out && go tool cover -func=cover.out | grep protocolFor` to see the number move.",
+      "This package's tests need Postgres (`docker compose up -d postgres`). `scripts/test-ci.sh` fails CI on a skipped test, so a test that silently skips is not a fix."
+    ],
+    "entry_point": "internal/meter/anchor.go"
+  },
+  {
+    "title": "test(meter): cover the untested branches of findOpenPeriod",
+    "complexity": "low",
+    "area": "meter",
+    "description": "findOpenPeriod at internal/meter/period.go:56 measures 80% coverage. Cover the branches no test reaches \u2014 in this package that is almost always the error returns.",
+    "why": "`go tool cover -func` reports **80%** for this unexported function at internal/meter/period.go:56. The uncovered statements are the branches a test never drives, which in this repository are overwhelmingly the error returns \u2014 exactly what CLAUDE.md \u00a78 requires be tested: \u201cEvery error path tested, not just happy paths.\u201d",
+    "criteria": [
+      "findOpenPeriod at internal/meter/period.go:56 reports materially higher coverage, and the before and after numbers appear in the PR description",
+      "Every error return in the function is exercised by a test that asserts the error, matching sentinels with `errors.Is` where the package defines one",
+      "Tests are table-driven with subtests via `t.Run`, per CLAUDE.md \u00a78",
+      "No existing test is weakened or deleted to raise the number"
+    ],
+    "guidance": [
+      "Read the function's doc comment first \u2014 this repository records design decisions there, and several error paths exist for reasons the comment explains.",
+      "Run `go test ./internal/meter/ -coverprofile=cover.out && go tool cover -func=cover.out | grep findOpenPeriod` to see the number move.",
+      "This package's tests need Postgres (`docker compose up -d postgres`). `scripts/test-ci.sh` fails CI on a skipped test, so a test that silently skips is not a fix."
+    ],
+    "entry_point": "internal/meter/period.go"
+  },
+  {
+    "title": "test(stellar): cover the untested branches of DecodeChannelRefundEvent",
+    "complexity": "low",
+    "area": "stellar",
+    "description": "DecodeChannelRefundEvent at internal/stellar/events.go:401 measures 80% coverage. Cover the branches no test reaches \u2014 in this package that is almost always the error returns.",
+    "why": "`go tool cover -func` reports **80%** for this exported function at internal/stellar/events.go:401. The uncovered statements are the branches a test never drives, which in this repository are overwhelmingly the error returns \u2014 exactly what CLAUDE.md \u00a78 requires be tested: \u201cEvery error path tested, not just happy paths.\u201d",
+    "criteria": [
+      "DecodeChannelRefundEvent at internal/stellar/events.go:401 reports materially higher coverage, and the before and after numbers appear in the PR description",
+      "Every error return in the function is exercised by a test that asserts the error, matching sentinels with `errors.Is` where the package defines one",
+      "Tests are table-driven with subtests via `t.Run`, per CLAUDE.md \u00a78",
+      "No existing test is weakened or deleted to raise the number"
+    ],
+    "guidance": [
+      "Read the function's doc comment first \u2014 this repository records design decisions there, and several error paths exist for reasons the comment explains.",
+      "Run `go test ./internal/stellar/ -coverprofile=cover.out && go tool cover -func=cover.out | grep DecodeChannelRefundEvent` to see the number move.",
+      "Mock only the Soroban RPC boundary, with recorded responses under `testdata/`, per CLAUDE.md \u00a78 \u2014 no live network call."
+    ],
+    "entry_point": "internal/stellar/events.go",
+    "good_first_issue": true
+  },
+  {
+    "title": "test(stellar): cover the untested branches of muxedAccount",
+    "complexity": "low",
+    "area": "stellar",
+    "description": "muxedAccount at internal/stellar/invoke.go:538 measures 80% coverage. Cover the branches no test reaches \u2014 in this package that is almost always the error returns.",
+    "why": "`go tool cover -func` reports **80%** for this unexported function at internal/stellar/invoke.go:538. The uncovered statements are the branches a test never drives, which in this repository are overwhelmingly the error returns \u2014 exactly what CLAUDE.md \u00a78 requires be tested: \u201cEvery error path tested, not just happy paths.\u201d",
+    "criteria": [
+      "muxedAccount at internal/stellar/invoke.go:538 reports materially higher coverage, and the before and after numbers appear in the PR description",
+      "Every error return in the function is exercised by a test that asserts the error, matching sentinels with `errors.Is` where the package defines one",
+      "Tests are table-driven with subtests via `t.Run`, per CLAUDE.md \u00a78",
+      "No existing test is weakened or deleted to raise the number"
+    ],
+    "guidance": [
+      "Read the function's doc comment first \u2014 this repository records design decisions there, and several error paths exist for reasons the comment explains.",
+      "Run `go test ./internal/stellar/ -coverprofile=cover.out && go tool cover -func=cover.out | grep muxedAccount` to see the number move.",
+      "Mock only the Soroban RPC boundary, with recorded responses under `testdata/`, per CLAUDE.md \u00a78 \u2014 no live network call."
+    ],
+    "entry_point": "internal/stellar/invoke.go",
+    "good_first_issue": true
+  },
+  {
+    "title": "test(stellar): cover the untested branches of decodeAuthEntries",
+    "complexity": "low",
+    "area": "stellar",
+    "description": "decodeAuthEntries at internal/stellar/invoke.go:605 measures 80% coverage. Cover the branches no test reaches \u2014 in this package that is almost always the error returns.",
+    "why": "`go tool cover -func` reports **80%** for this unexported function at internal/stellar/invoke.go:605. The uncovered statements are the branches a test never drives, which in this repository are overwhelmingly the error returns \u2014 exactly what CLAUDE.md \u00a78 requires be tested: \u201cEvery error path tested, not just happy paths.\u201d",
+    "criteria": [
+      "decodeAuthEntries at internal/stellar/invoke.go:605 reports materially higher coverage, and the before and after numbers appear in the PR description",
+      "Every error return in the function is exercised by a test that asserts the error, matching sentinels with `errors.Is` where the package defines one",
+      "Tests are table-driven with subtests via `t.Run`, per CLAUDE.md \u00a78",
+      "No existing test is weakened or deleted to raise the number"
+    ],
+    "guidance": [
+      "Read the function's doc comment first \u2014 this repository records design decisions there, and several error paths exist for reasons the comment explains.",
+      "Run `go test ./internal/stellar/ -coverprofile=cover.out && go tool cover -func=cover.out | grep decodeAuthEntries` to see the number move.",
+      "Mock only the Soroban RPC boundary, with recorded responses under `testdata/`, per CLAUDE.md \u00a78 \u2014 no live network call."
+    ],
+    "entry_point": "internal/stellar/invoke.go",
+    "good_first_issue": true
+  },
+  {
+    "title": "test(stellar): cover the untested branches of Latest",
+    "complexity": "low",
+    "area": "stellar",
+    "description": "Latest at internal/stellar/pricebook.go:54 measures 80% coverage. Cover the branches no test reaches \u2014 in this package that is almost always the error returns.",
+    "why": "`go tool cover -func` reports **80%** for this exported function at internal/stellar/pricebook.go:54. The uncovered statements are the branches a test never drives, which in this repository are overwhelmingly the error returns \u2014 exactly what CLAUDE.md \u00a78 requires be tested: \u201cEvery error path tested, not just happy paths.\u201d",
+    "criteria": [
+      "Latest at internal/stellar/pricebook.go:54 reports materially higher coverage, and the before and after numbers appear in the PR description",
+      "Every error return in the function is exercised by a test that asserts the error, matching sentinels with `errors.Is` where the package defines one",
+      "Tests are table-driven with subtests via `t.Run`, per CLAUDE.md \u00a78",
+      "No existing test is weakened or deleted to raise the number"
+    ],
+    "guidance": [
+      "Read the function's doc comment first \u2014 this repository records design decisions there, and several error paths exist for reasons the comment explains.",
+      "Run `go test ./internal/stellar/ -coverprofile=cover.out && go tool cover -func=cover.out | grep Latest` to see the number move.",
+      "Mock only the Soroban RPC boundary, with recorded responses under `testdata/`, per CLAUDE.md \u00a78 \u2014 no live network call."
+    ],
+    "entry_point": "internal/stellar/pricebook.go",
+    "good_first_issue": true
+  },
+  {
+    "title": "test(stellar): cover the untested branches of GetTransaction",
+    "complexity": "low",
+    "area": "stellar",
+    "description": "GetTransaction at internal/stellar/rpc.go:370 measures 80% coverage. Cover the branches no test reaches \u2014 in this package that is almost always the error returns.",
+    "why": "`go tool cover -func` reports **80%** for this exported function at internal/stellar/rpc.go:370. The uncovered statements are the branches a test never drives, which in this repository are overwhelmingly the error returns \u2014 exactly what CLAUDE.md \u00a78 requires be tested: \u201cEvery error path tested, not just happy paths.\u201d",
+    "criteria": [
+      "GetTransaction at internal/stellar/rpc.go:370 reports materially higher coverage, and the before and after numbers appear in the PR description",
+      "Every error return in the function is exercised by a test that asserts the error, matching sentinels with `errors.Is` where the package defines one",
+      "Tests are table-driven with subtests via `t.Run`, per CLAUDE.md \u00a78",
+      "No existing test is weakened or deleted to raise the number"
+    ],
+    "guidance": [
+      "Read the function's doc comment first \u2014 this repository records design decisions there, and several error paths exist for reasons the comment explains.",
+      "Run `go test ./internal/stellar/ -coverprofile=cover.out && go tool cover -func=cover.out | grep GetTransaction` to see the number move.",
+      "Mock only the Soroban RPC boundary, with recorded responses under `testdata/`, per CLAUDE.md \u00a78 \u2014 no live network call."
+    ],
+    "entry_point": "internal/stellar/rpc.go",
+    "good_first_issue": true
+  },
+  {
+    "title": "test(stellar): cover the untested branches of DecodePriceBookPublishEvent",
+    "complexity": "low",
+    "area": "stellar",
+    "description": "DecodePriceBookPublishEvent at internal/stellar/events.go:102 measures 81.2% coverage. Cover the branches no test reaches \u2014 in this package that is almost always the error returns.",
+    "why": "`go tool cover -func` reports **81.2%** for this exported function at internal/stellar/events.go:102. The uncovered statements are the branches a test never drives, which in this repository are overwhelmingly the error returns \u2014 exactly what CLAUDE.md \u00a78 requires be tested: \u201cEvery error path tested, not just happy paths.\u201d",
+    "criteria": [
+      "DecodePriceBookPublishEvent at internal/stellar/events.go:102 reports materially higher coverage, and the before and after numbers appear in the PR description",
+      "Every error return in the function is exercised by a test that asserts the error, matching sentinels with `errors.Is` where the package defines one",
+      "Tests are table-driven with subtests via `t.Run`, per CLAUDE.md \u00a78",
+      "No existing test is weakened or deleted to raise the number"
+    ],
+    "guidance": [
+      "Read the function's doc comment first \u2014 this repository records design decisions there, and several error paths exist for reasons the comment explains.",
+      "Run `go test ./internal/stellar/ -coverprofile=cover.out && go tool cover -func=cover.out | grep DecodePriceBookPublishEvent` to see the number move.",
+      "Mock only the Soroban RPC boundary, with recorded responses under `testdata/`, per CLAUDE.md \u00a78 \u2014 no live network call."
+    ],
+    "entry_point": "internal/stellar/events.go",
+    "good_first_issue": true
+  },
+  {
+    "title": "test(stellar): cover the untested branches of DecodeStatementDisputeEvent",
+    "complexity": "low",
+    "area": "stellar",
+    "description": "DecodeStatementDisputeEvent at internal/stellar/events.go:201 measures 81.2% coverage. Cover the branches no test reaches \u2014 in this package that is almost always the error returns.",
+    "why": "`go tool cover -func` reports **81.2%** for this exported function at internal/stellar/events.go:201. The uncovered statements are the branches a test never drives, which in this repository are overwhelmingly the error returns \u2014 exactly what CLAUDE.md \u00a78 requires be tested: \u201cEvery error path tested, not just happy paths.\u201d",
+    "criteria": [
+      "DecodeStatementDisputeEvent at internal/stellar/events.go:201 reports materially higher coverage, and the before and after numbers appear in the PR description",
+      "Every error return in the function is exercised by a test that asserts the error, matching sentinels with `errors.Is` where the package defines one",
+      "Tests are table-driven with subtests via `t.Run`, per CLAUDE.md \u00a78",
+      "No existing test is weakened or deleted to raise the number"
+    ],
+    "guidance": [
+      "Read the function's doc comment first \u2014 this repository records design decisions there, and several error paths exist for reasons the comment explains.",
+      "Run `go test ./internal/stellar/ -coverprofile=cover.out && go tool cover -func=cover.out | grep DecodeStatementDisputeEvent` to see the number move.",
+      "Mock only the Soroban RPC boundary, with recorded responses under `testdata/`, per CLAUDE.md \u00a78 \u2014 no live network call."
+    ],
+    "entry_point": "internal/stellar/events.go",
+    "good_first_issue": true
+  }
+]
