@@ -5,14 +5,14 @@
 
 # Wave 3 backlog
 
-**145 issues · 37135 points.**
+**145 issues · 37065 points.**
 
 | Tier | Label | Count | Points each | Subtotal |
 |---|---|---:|---:|---:|
-| high | `complexity: high` | 1 | 505 | 505 |
-| medium | `complexity: medium` | 10 | 380 | 3800 |
+| high | `complexity: high` | 1 | 485 | 485 |
+| medium | `complexity: medium` | 10 | 375 | 3750 |
 | low | `complexity: low` | 134 | 245 | 32830 |
-| **total** | | **145** | | **37135** |
+| **total** | | **145** | | **37065** |
 
 Complexity uses this repository's existing `complexity: low|medium|high` labels (see `gh label list`); `trivial` in the wave brief maps to `low`. Grades describe real scope, per `MAINTAINER.md` section 2 — they are not adjusted to reach a point total.
 
@@ -22,7 +22,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 1. test(settle): raise integration coverage of the settler above 60 percent
 
-`complexity: high` · 505 points · area `settle`
+`complexity: high` · 485 points · area `settle`
 
 **What's wrong.** `go test ./internal/... -cover` reports **8.4% for internal/settle**, the lowest of any package, against 1248 lines of source. CLAUDE.md §1 is explicit that this is "the component that decides whether the operator gets paid" and §6 that every decision in it favours durability. Much of the gap is that its tests need Postgres and skip without it, but that means the money path is effectively unexercised on any machine without Docker, and coverage in CI is the only place it is ever measured. A regression in Decide, Submit or ReconcileSubmitting would not be caught locally by anyone.
 
@@ -47,7 +47,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 2. test(convert): add the missing test file for NumericToBigInt
 
-`complexity: medium` · 380 points · area `convert`
+`complexity: medium` · 375 points · area `convert`
 
 **What's wrong.** `internal/convert` contains exactly one file, numeric.go, and **no test file whatsoever** — `go test -cover` reports 0.0%. NumericToBigInt at internal/convert/numeric.go:23 is the single conversion between Postgres NUMERIC(39,0) and the *big.Int every amount in this system is carried as, used by settle, meter and indexer alike. Its own doc comment records a bug found the hard way — a positive Exp from a real SUM() result — and nothing pins that behaviour. CLAUDE.md §8: a rounding bug here is a financial bug.
 
@@ -70,7 +70,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 3. test(indexer): raise measured coverage of internal/indexer
 
-`complexity: medium` · 380 points · area `indexer`
+`complexity: medium` · 375 points · area `indexer`
 
 **What's wrong.** `go test ./internal/... -cover` reports **12.8% for internal/indexer** against 874 lines. CLAUDE.md §8 requires "every error path tested, not just happy paths"; at this level most of them are not. Part of the gap is that the Postgres-backed tests skip without Docker, which means the real number is only ever observed in CI and nobody sees a regression locally.
 
@@ -93,7 +93,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 4. test(meter): raise measured coverage of internal/meter
 
-`complexity: medium` · 380 points · area `meter`
+`complexity: medium` · 375 points · area `meter`
 
 **What's wrong.** `go test ./internal/... -cover` reports **21.0% for internal/meter** against 1386 lines. CLAUDE.md §8 requires "every error path tested, not just happy paths"; at this level most of them are not. Part of the gap is that the Postgres-backed tests skip without Docker, which means the real number is only ever observed in CI and nobody sees a regression locally.
 
@@ -116,7 +116,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 5. test(store): raise measured coverage of internal/store
 
-`complexity: medium` · 380 points · area `store`
+`complexity: medium` · 375 points · area `store`
 
 **What's wrong.** `go test ./internal/... -cover` reports **28.0% for internal/store** against 299 lines. CLAUDE.md §8 requires "every error path tested, not just happy paths"; at this level most of them are not. Part of the gap is that the Postgres-backed tests skip without Docker, which means the real number is only ever observed in CI and nobody sees a regression locally.
 
@@ -139,7 +139,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 6. test(custody): raise measured coverage of internal/custody
 
-`complexity: medium` · 380 points · area `custody`
+`complexity: medium` · 375 points · area `custody`
 
 **What's wrong.** `go test ./internal/... -cover` reports **37.1% for internal/custody** against 276 lines. CLAUDE.md §8 requires "every error path tested, not just happy paths"; at this level most of them are not. Part of the gap is that the Postgres-backed tests skip without Docker, which means the real number is only ever observed in CI and nobody sees a regression locally.
 
@@ -162,7 +162,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 7. refactor(workspace): stop discarding errors from deferred Close calls
 
-`complexity: medium` · 380 points · area `workspace`
+`complexity: medium` · 375 points · area `workspace`
 
 **What's wrong.** CLAUDE.md §8 is unambiguous: "Never discard an error, not even in a defer — log it." There are **12** `defer x.Close()` sites in non-test code, including internal/stellar/rpc.go:96, internal/pricebook/fetch.go:70, internal/settle/metrics.go:135 and internal/settle/daemon.go:101. On an HTTP response body a dropped Close error is usually benign; on a pgx rows handle it can mask a connection the pool then reuses, which in the settler's metrics and daemon queries is the money path.
 
@@ -185,7 +185,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 8. test(pricebook): add a fuzz target for internal/pricebook
 
-`complexity: medium` · 380 points · area `pricebook`
+`complexity: medium` · 375 points · area `pricebook`
 
 **What's wrong.** The repository has 4 fuzz targets and **none of them covers internal/pricebook**. internal/pricebook/fetch.go takes a URI an operator published and reads a document off the network, so its inputs are not fully under this repository's control. CLAUDE.md §8 requires every error path tested; a fuzzer is the cheapest way to find the paths nobody enumerated.
 
@@ -208,7 +208,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 9. test(anchor): add a fuzz target for internal/anchor
 
-`complexity: medium` · 380 points · area `anchor`
+`complexity: medium` · 375 points · area `anchor`
 
 **What's wrong.** The repository has 4 fuzz targets and **none of them covers internal/anchor**. internal/anchor builds the statement that is submitted on chain, so its inputs are not fully under this repository's control. CLAUDE.md §8 requires every error path tested; a fuzzer is the cheapest way to find the paths nobody enumerated.
 
@@ -231,7 +231,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 10. test(convert): add a fuzz target for internal/convert
 
-`complexity: medium` · 380 points · area `convert`
+`complexity: medium` · 375 points · area `convert`
 
 **What's wrong.** The repository has 4 fuzz targets and **none of them covers internal/convert**. internal/convert converts every amount between Postgres and *big.Int, so its inputs are not fully under this repository's control. CLAUDE.md §8 requires every error path tested; a fuzzer is the cheapest way to find the paths nobody enumerated.
 
@@ -254,7 +254,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 11. test(anchor): make internal/anchor's coverage measurable without Postgres
 
-`complexity: medium` · 380 points · area `anchor`
+`complexity: medium` · 375 points · area `anchor`
 
 **What's wrong.** `go test ./internal/... -cover` reports **0.0% for internal/anchor** despite internal/anchor/anchor_test.go being 573 lines. Every one of those tests guards on Postgres and skips without it, so on any machine without Docker the package is entirely unexercised and the coverage number is silently zero. That matters because anchoring is where CLAUDE.md §4's PeriodSpansPriceChange constraint and §6's record-intent-before-submitting rule are enforced.
 

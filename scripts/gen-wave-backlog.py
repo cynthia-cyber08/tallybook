@@ -19,7 +19,7 @@ import json, sys, os, re, collections
 # wave 4 so that the whole OPEN board (wave 3's 49 unclaimed issues plus
 # wave 4's 41) totals exactly 25000. Filed issues carry no point value in
 # their bodies, by design, so repricing never requires editing one.
-POINTS = {"high": 505, "medium": 380, "low": 245}
+POINTS = {"high": 485, "medium": 375, "low": 245}
 REQUIRED = ("title", "complexity", "area", "description", "why", "criteria", "guidance")
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # Which wave to operate on. Defaults to the highest-numbered WAVE*_BACKLOG.json
