@@ -5,14 +5,14 @@
 
 # Wave 4 backlog
 
-**41 issues · 11385 points.**
+**42 issues · 11700 points.**
 
 | Tier | Label | Count | Points each | Subtotal |
 |---|---|---:|---:|---:|
-| high | `complexity: high` | 1 | 505 | 505 |
-| medium | `complexity: medium` | 8 | 380 | 3040 |
+| high | `complexity: high` | 1 | 485 | 485 |
+| medium | `complexity: medium` | 9 | 375 | 3375 |
 | low | `complexity: low` | 32 | 245 | 7840 |
-| **total** | | **41** | | **11385** |
+| **total** | | **42** | | **11700** |
 
 Complexity uses this repository's existing `complexity: low|medium|high` labels (see `gh label list`); `trivial` in the wave brief maps to `low`. Grades describe real scope, per `MAINTAINER.md` section 2 — they are not adjusted to reach a point total.
 
@@ -22,7 +22,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 1. test(stellar): cover the one-way-channel bindings, which are entirely untested
 
-`complexity: high` · 505 points · area `stellar`
+`complexity: high` · 485 points · area `stellar`
 
 **What's wrong.** `go tool cover -func` reports **0.0%** for all six functions in internal/stellar/channel.go: TopUp (:169), Settle (:185), Close (:200), CloseStart (:216), Refund (:228) and settleOrCloseArgs (:262). `Settle` is the call the settler makes to sweep earned revenue, and CLAUDE.md §1 states that unswept revenue is lost outright once the funder calls refund. These bindings target `one-way-channel`, which §4 requires be described as **unaudited** everywhere it appears — so this repository's own encoding of those calls is the only layer under our control, and none of it is exercised. A wrong argument order or a mis-encoded i128 here is a silent loss.
 
@@ -47,7 +47,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 2. test(collector): raise cmd/collector coverage above 85 percent
 
-`complexity: medium` · 380 points · area `workspace`
+`complexity: medium` · 375 points · area `workspace`
 
 **What's wrong.** `go test ./cmd/... -cover` reports **77.5% for cmd/collector**. The cmd packages are where §7's fail-fast-with-the-variable-named rule is actually enforced and where the daemons are wired together; an uncovered branch here is a binary that starts wrong or fails to shut down cleanly, which no internal package test catches. These were never measured until now.
 
@@ -70,7 +70,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 3. test(indexer): raise cmd/indexer coverage above 85 percent
 
-`complexity: medium` · 380 points · area `workspace`
+`complexity: medium` · 375 points · area `workspace`
 
 **What's wrong.** `go test ./cmd/... -cover` reports **66.1% for cmd/indexer**. The cmd packages are where §7's fail-fast-with-the-variable-named rule is actually enforced and where the daemons are wired together; an uncovered branch here is a binary that starts wrong or fails to shut down cleanly, which no internal package test catches. These were never measured until now.
 
@@ -93,7 +93,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 4. test(settler): raise cmd/settler coverage above 85 percent
 
-`complexity: medium` · 380 points · area `workspace`
+`complexity: medium` · 375 points · area `workspace`
 
 **What's wrong.** `go test ./cmd/... -cover` reports **67.1% for cmd/settler**. The cmd packages are where §7's fail-fast-with-the-variable-named rule is actually enforced and where the daemons are wired together; an uncovered branch here is a binary that starts wrong or fails to shut down cleanly, which no internal package test catches. These were never measured until now.
 
@@ -116,7 +116,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 5. test(anchor): cover Run, the anchoring loop
 
-`complexity: medium` · 380 points · area `anchor`
+`complexity: medium` · 375 points · area `anchor`
 
 **What's wrong.** `go tool cover -func` reports **0.0% for Run** at internal/anchor/anchor.go:215. Every one of this repository's daemons has the same gap: the loop that actually does the work on a schedule is the one thing no test drives. CLAUDE.md §8 requires every I/O function to honour cancellation, and nothing demonstrates that these do. A loop that exits on the first error, or that ignores ctx.Done(), would look exactly like this in coverage.
 
@@ -139,7 +139,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 6. test(indexer): cover Run, the ingestion loop
 
-`complexity: medium` · 380 points · area `indexer`
+`complexity: medium` · 375 points · area `indexer`
 
 **What's wrong.** `go tool cover -func` reports **0.0% for Run** at internal/indexer/ingest.go:423. Every one of this repository's daemons has the same gap: the loop that actually does the work on a schedule is the one thing no test drives. CLAUDE.md §8 requires every I/O function to honour cancellation, and nothing demonstrates that these do. A loop that exits on the first error, or that ignores ctx.Done(), would look exactly like this in coverage.
 
@@ -162,7 +162,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 7. test(meter): cover Run, the period-closing loop
 
-`complexity: medium` · 380 points · area `meter`
+`complexity: medium` · 375 points · area `meter`
 
 **What's wrong.** `go tool cover -func` reports **0.0% for Run** at internal/meter/period.go:355. Every one of this repository's daemons has the same gap: the loop that actually does the work on a schedule is the one thing no test drives. CLAUDE.md §8 requires every I/O function to honour cancellation, and nothing demonstrates that these do. A loop that exits on the first error, or that ignores ctx.Done(), would look exactly like this in coverage.
 
@@ -185,7 +185,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 8. test(pricebook): cover Run, the schedule refresh loop
 
-`complexity: medium` · 380 points · area `pricebook`
+`complexity: medium` · 375 points · area `pricebook`
 
 **What's wrong.** `go tool cover -func` reports **0.0% for Run** at internal/pricebook/pricebook.go:239. Every one of this repository's daemons has the same gap: the loop that actually does the work on a schedule is the one thing no test drives. CLAUDE.md §8 requires every I/O function to honour cancellation, and nothing demonstrates that these do. A loop that exits on the first error, or that ignores ctx.Done(), would look exactly like this in coverage.
 
@@ -208,7 +208,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 9. test(settle): cover Run, the settler tick loop
 
-`complexity: medium` · 380 points · area `settle`
+`complexity: medium` · 375 points · area `settle`
 
 **What's wrong.** `go tool cover -func` reports **0.0% for Run** at internal/settle/daemon.go:184. Every one of this repository's daemons has the same gap: the loop that actually does the work on a schedule is the one thing no test drives. CLAUDE.md §8 requires every I/O function to honour cancellation, and nothing demonstrates that these do. A loop that exits on the first error, or that ignores ctx.Done(), would look exactly like this in coverage.
 
@@ -1050,6 +1050,33 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 - The name must be exactly `ExampleRequestStore_RecordRequest` — Go attaches an example to a method only via the `ExampleType_Method` form. Naming it `ExampleRecordRequest` would silently document the package instead of `RequestStore.RecordRequest`.
 
 **Entry point:** `internal/store/requests.go`
+
+---
+
+## 42. test(workspace): make the 38 Example functions that never execute assert their output
+
+`complexity: medium` · 375 points · area `workspace`
+
+**What's wrong.** `go test` only *executes* an example that has an `// Output:` (or `// Unordered output:`) comment; without one it is type-checked and then discarded. A sweep of every `_test.go` in the tree finds **41** examples with no output directive, of which only **3** carry a comment explaining the omission — leaving **38** that silently do nothing. Ten of them are in internal/stellar/channel_test.go, which is exactly why `go tool cover -func` reports 0.0% for the one-way-channel bindings despite examples appearing to exercise them. Wave 2 filed these as documentation work and its own acceptance criteria required either an asserted output or a stated reason; neither is present, so the examples read as verified behaviour while verifying nothing.
+
+**Proposed fix.** 38 Example functions carry no `// Output:` directive and no comment saying why, so `go test` compiles them but never runs them. Give each one an asserted output, or an explicit comment stating why its output cannot be asserted.
+
+**Acceptance criteria**
+
+1. Every Example function in the tree either has an `// Output:`/`// Unordered output:` comment or a comment stating why output is not asserted
+2. A test or CI step fails the build if a new Example is added with neither, so this cannot regress
+3. `go test ./...` passes with the asserted outputs matching exactly
+4. Coverage of internal/stellar/channel.go is reported before and after in the PR description
+5. No example is deleted, and no `// Output:` comment is removed to make a test pass
+
+**Guidance**
+
+- internal/store/requests_test.go's ExampleRequestStore shows the accepted form for the 'cannot assert' case — it says which dependency is absent and why. Follow it rather than inventing a new wording.
+- The ten examples in internal/stellar/channel_test.go call a live testnet URL. They must not start making real network calls when an output directive makes them run — point them at a recorded response under testdata/stellar/ per CLAUDE.md §8, or document why they stay unasserted.
+- Examples needing Postgres should say so explicitly; the repository already skips those tests when Docker is absent, and scripts/test-ci.sh fails CI on a skipped test.
+- This overlaps the one-way-channel coverage issue but is not the same work: that one adds tests, this one makes the existing examples actually run.
+
+**Entry point:** `internal/stellar/channel_test.go`
 
 ---
 

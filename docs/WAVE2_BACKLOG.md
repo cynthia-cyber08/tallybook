@@ -5,14 +5,14 @@
 
 # Wave 2 backlog
 
-**160 issues · 40810 points.**
+**160 issues · 40740 points.**
 
 | Tier | Label | Count | Points each | Subtotal |
 |---|---|---:|---:|---:|
-| high | `complexity: high` | 1 | 505 | 505 |
-| medium | `complexity: medium` | 10 | 380 | 3800 |
+| high | `complexity: high` | 1 | 485 | 485 |
+| medium | `complexity: medium` | 10 | 375 | 3750 |
 | low | `complexity: low` | 149 | 245 | 36505 |
-| **total** | | **160** | | **40810** |
+| **total** | | **160** | | **40740** |
 
 Complexity uses this repository's existing `complexity: low|medium|high` labels (see `gh label list`); `trivial` in the wave brief maps to `low`. Grades describe real scope, per `MAINTAINER.md` section 2 — they are not adjusted to reach a point total.
 
@@ -22,7 +22,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 1. fix(workspace): set read, write and idle timeouts on all three http servers
 
-`complexity: high` · 505 points · area `workspace`
+`complexity: high` · 485 points · area `workspace`
 
 **What's wrong.** cmd/collector/main.go:110, cmd/indexer/main.go:105 and cmd/settler/main.go:114 each build a server with only Addr and Handler. A connection that opens and never completes its request headers is held indefinitely, so a trivial Slowloris exhausts the listener. On the settler that takes down the /metrics endpoint §6 calls the operator's alerting surface for the nearest refund deadline — the single most important number this system produces — while the deadline keeps approaching. CLAUDE.md §8 already requires every external call to carry a timeout; the inbound direction was missed.
 
@@ -47,7 +47,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 2. refactor(settle): replace raw lifecycle status literals with typed constants
 
-`complexity: medium` · 380 points · area `settle`
+`complexity: medium` · 375 points · area `settle`
 
 **What's wrong.** internal/settle/policy.go:95 decides the channel-closing sweep trigger on `state.Status == "closing"`. The same untyped literals recur in internal/settle/submit.go:160, internal/settle/retry.go:156, internal/meter/anchor.go:375 and internal/meter/period.go:107. A misspelling compiles and silently disables a sweep trigger; §6 lists channel-closing as one of four triggers that decide whether the operator gets paid before the funder can reclaim the balance. The repo already does this correctly for protocol names (internal/httpapi/metering.go:26) — the lifecycle statuses just never got the same treatment.
 
@@ -70,7 +70,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 3. ci(workspace): add govulncheck and a gosec job to the pipeline
 
-`complexity: medium` · 380 points · area `ci`
+`complexity: medium` · 375 points · area `ci`
 
 **What's wrong.** .github/workflows/ci.yml has no vulnerability or security-lint step. This is not hypothetical: the missing HTTP server timeouts filed alongside this issue are exactly gosec's G112 (Slowloris), and nothing in the current pipeline flags them. For a repository whose own CONTRIBUTING opens with "Tallybook is infrastructure that handles money" and which pins two direct dependencies handling XDR and Postgres, an unnoticed advisory in either is a live risk.
 
@@ -93,7 +93,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 4. fix(settle): make Decide refuse a channel that is not open or closing
 
-`complexity: medium` · 380 points · area `settle`
+`complexity: medium` · 375 points · area `settle`
 
 **What's wrong.** §6 scopes the sweep to "every channel with status IN ('open','closing')", but internal/settle/policy.go only inspects status to test for "closing" at line 95. A channel already refunded or closed, reaching Decide with a stale non-zero exposure row, satisfies the deadline-pressure branch above it and returns ShouldSettle — a settle attempt against a channel with nothing left to take, which is a pure transaction-fee loss. The daemon's own query currently filters correctly, so this is a latent gap rather than a live bug; Decide is documented as a pure total function of its inputs, which is exactly why it should not depend on a caller invariant it can check itself.
 
@@ -116,7 +116,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 5. fix(stellar): verify the generated auth nonce is in the range soroban accepts
 
-`complexity: medium` · 380 points · area `stellar`
+`complexity: medium` · 375 points · area `stellar`
 
 **What's wrong.** internal/stellar/invoke.go:278 returns `int64(binary.BigEndian.Uint64(b[:]))`. With the top bit set — half the time — the nonce is negative. Whether the host accepts a negative nonce in a SorobanAddressCredentials entry is not something this repo has verified, and CONTRIBUTING is explicit that a change or claim in internal/stellar must be checked "against the live Soroban RPC surface or the real contract source first". The same file already documents one hard-won nonce-footprint trap (CLAUDE.md §4), so the cost of being wrong here is a class of intermittent, hard-to-reproduce auth failure on roughly half of fresh invocations.
 
@@ -339,7 +339,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 14. refactor(store): consolidate the three copies of numericToBigInt
 
-`complexity: medium` · 380 points · area `store`
+`complexity: medium` · 375 points · area `store`
 
 **What's wrong.** internal/settle/numeric.go:23, internal/meter/numeric.go:22 and internal/indexer/reconcile.go:138 each define their own numericToBigInt, converting a pgtype.Numeric into the *big.Int that every amount in this system is carried as. This is the single conversion standing between NUMERIC(39,0) in Postgres and the money arithmetic CLAUDE.md §8 insists is integer-only. Three copies means a correctness fix — negative exponents, NaN, a null Int — lands in one and silently misses two, and the three are not guaranteed identical today. A rounding bug here is a financial bug by the repo's own framing.
 
@@ -364,7 +364,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 15. test(stellar): add a fuzz target for the eight contract event decoders
 
-`complexity: medium` · 380 points · area `stellar`
+`complexity: medium` · 375 points · area `stellar`
 
 **What's wrong.** internal/stellar/events.go exposes eight decoders taking a base64 string straight off the chain — DecodePriceBookPublishEvent at line 98 through DecodeChannelRefundEvent at line 381. The repo has zero fuzz targets. This input is attacker-adjacent: anyone can emit an event with matching topics on a public network, and issue #7 is a live case of a decoder meeting a real payload it did not expect and wedging cmd/indexer's cursor permanently. A fuzzer is the cheapest way to find the next one before the network does.
 
@@ -388,7 +388,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 16. test(stellar): add a fuzz target for the ScVal decode helpers
 
-`complexity: medium` · 380 points · area `stellar`
+`complexity: medium` · 375 points · area `stellar`
 
 **What's wrong.** internal/stellar/xdr.go:177-295 defines twelve decoders — DecodeBool through DecodeMap — each of which must reject a mismatched ScVal type. There are no fuzz targets in the repo. DecodeI128 at line 218 is the one that matters most: it reassembles a 128-bit amount from hi and lo words, and every charged amount and settlement figure in the system passes through it. A sign or shift error there is a money error, and it is exactly the class a fuzzer finds.
 
@@ -411,7 +411,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 17. test(meter): add a fuzz target for ParseSchedule
 
-`complexity: medium` · 380 points · area `meter`
+`complexity: medium` · 375 points · area `meter`
 
 **What's wrong.** internal/meter/schedule.go:81 parses an operator's price schedule from raw bytes, guarded by six sentinels at lines 24-29 including ErrUnitPriceOutOfRange, which exists specifically to keep a price inside the i128 range statement_registry uses. The repo has no fuzz targets. This function decides what every request is charged; a schedule that parses into a valid-looking struct with a bad unit price prices real traffic wrongly, and the pricing path has no second check behind it.
 
@@ -434,7 +434,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 18. test(merkle): add a fuzz target asserting tree and proof agreement
 
-`complexity: medium` · 380 points · area `merkle`
+`complexity: medium` · 375 points · area `merkle`
 
 **What's wrong.** internal/merkle/tree.go builds the sorted-pair tree whose roots the deployed statement_registry accepts or rejects, and enforces the 32-node cap at line 93. The repo has no fuzz targets. CLAUDE.md §4 warns that sorted-pair implementations diverge on unbalanced trees and that the seven-leaf fixture is where that shows; a fuzzer over arbitrary leaf counts covers the unbalanced shapes no fixture enumerates. A root this package gets wrong is a proof the contract refuses on chain, which is an anchor that cannot be submitted.
 
@@ -483,7 +483,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 20. test(httpapi): add a benchmark for the metering middleware hot path
 
-`complexity: medium` · 380 points · area `httpapi`
+`complexity: medium` · 375 points · area `httpapi`
 
 **What's wrong.** CLAUDE.md §5 calls the requests table "The hot path", and internal/httpapi/metering.go is the code on it — every metered request passes through it, generating a request ID, hashing the endpoint and pricing against the catalog. The repo has zero benchmarks, so the per-request cost of metering a paid API is simply unknown, and so is whether a change to it regressed anything. An operator deciding whether to put this in front of a high-volume API has no number to reason about.
 
