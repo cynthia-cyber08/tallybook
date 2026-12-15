@@ -1,0 +1,830 @@
+[
+  {
+    "title": "test(stellar): cover the one-way-channel bindings, which are entirely untested",
+    "complexity": "high",
+    "area": "stellar",
+    "description": "Every state-changing binding on *Channel measures 0% coverage. Bring TopUp, Settle, Close, CloseStart, Refund and settleOrCloseArgs under test against recorded RPC responses, covering argument encoding, the success path and the decoded-contract-error path for each.",
+    "why": "`go tool cover -func` reports **0.0%** for all six functions in internal/stellar/channel.go: TopUp (:169), Settle (:185), Close (:200), CloseStart (:216), Refund (:228) and settleOrCloseArgs (:262). `Settle` is the call the settler makes to sweep earned revenue, and CLAUDE.md \u00a71 states that unswept revenue is lost outright once the funder calls refund. These bindings target `one-way-channel`, which \u00a74 requires be described as **unaudited** everywhere it appears \u2014 so this repository's own encoding of those calls is the only layer under our control, and none of it is exercised. A wrong argument order or a mis-encoded i128 here is a silent loss.",
+    "criteria": [
+      "All six functions in internal/stellar/channel.go report non-zero coverage",
+      "Each binding has a test asserting the exact encoded argument vector, not merely that no error occurred",
+      "Settle is covered for both a successful submission and a decoded contract error",
+      "Tests use recorded responses under testdata/stellar/ per CLAUDE.md \u00a78; no live network call",
+      "The amount arguments are asserted as i128 across the full signed range, including a negative and the extremes"
+    ],
+    "guidance": [
+      "testdata/stellar/ already holds recorded responses for other bindings \u2014 follow that pattern rather than inventing fixtures.",
+      "internal/stellar/registry_test.go shows how an existing binding is tested end to end; copy its shape.",
+      "settleOrCloseArgs at :262 is shared by Settle and Close \u2014 cover it directly, since a bug there affects both.",
+      "Do not call the live network: \u00a78 permits mocking only the Soroban RPC boundary, with recorded responses."
+    ]
+  },
+  {
+    "title": "test(collector): raise cmd/collector coverage above 85 percent",
+    "complexity": "medium",
+    "area": "workspace",
+    "description": "cmd/collector measures 77.5%. Cover the wiring the binary does at startup: configuration validation failures, dependency construction, signal handling and the shutdown path.",
+    "why": "`go test ./cmd/... -cover` reports **77.5% for cmd/collector**. The cmd packages are where \u00a77's fail-fast-with-the-variable-named rule is actually enforced and where the daemons are wired together; an uncovered branch here is a binary that starts wrong or fails to shut down cleanly, which no internal package test catches. These were never measured until now.",
+    "criteria": [
+      "`go test ./cmd/collector/ -cover` reports at least 85%",
+      "Every configuration validation failure path is covered and asserts the variable named in the message",
+      "The shutdown path is covered, including that in-flight work is allowed to finish",
+      "Before and after coverage numbers appear in the PR description"
+    ],
+    "guidance": [
+      "cmd/collector/main_test.go already holds the Postgres guard and setup; extend it rather than starting over.",
+      "\u00a77 requires a clear message naming the missing variable \u2014 assert on that, not merely that an error occurred.",
+      "Keep the binary's observable behaviour unchanged; this is coverage, not a rework."
+    ]
+  },
+  {
+    "title": "test(indexer): raise cmd/indexer coverage above 85 percent",
+    "complexity": "medium",
+    "area": "workspace",
+    "description": "cmd/indexer measures 66.1%. Cover the wiring the binary does at startup: configuration validation failures, dependency construction, signal handling and the shutdown path.",
+    "why": "`go test ./cmd/... -cover` reports **66.1% for cmd/indexer**. The cmd packages are where \u00a77's fail-fast-with-the-variable-named rule is actually enforced and where the daemons are wired together; an uncovered branch here is a binary that starts wrong or fails to shut down cleanly, which no internal package test catches. These were never measured until now.",
+    "criteria": [
+      "`go test ./cmd/indexer/ -cover` reports at least 85%",
+      "Every configuration validation failure path is covered and asserts the variable named in the message",
+      "The shutdown path is covered, including that in-flight work is allowed to finish",
+      "Before and after coverage numbers appear in the PR description"
+    ],
+    "guidance": [
+      "cmd/indexer/main_test.go already holds the Postgres guard and setup; extend it rather than starting over.",
+      "\u00a77 requires a clear message naming the missing variable \u2014 assert on that, not merely that an error occurred.",
+      "Keep the binary's observable behaviour unchanged; this is coverage, not a rework."
+    ]
+  },
+  {
+    "title": "test(settler): raise cmd/settler coverage above 85 percent",
+    "complexity": "medium",
+    "area": "workspace",
+    "description": "cmd/settler measures 67.1%. Cover the wiring the binary does at startup: configuration validation failures, dependency construction, signal handling and the shutdown path.",
+    "why": "`go test ./cmd/... -cover` reports **67.1% for cmd/settler**. The cmd packages are where \u00a77's fail-fast-with-the-variable-named rule is actually enforced and where the daemons are wired together; an uncovered branch here is a binary that starts wrong or fails to shut down cleanly, which no internal package test catches. These were never measured until now.",
+    "criteria": [
+      "`go test ./cmd/settler/ -cover` reports at least 85%",
+      "Every configuration validation failure path is covered and asserts the variable named in the message",
+      "The shutdown path is covered, including that in-flight work is allowed to finish",
+      "Before and after coverage numbers appear in the PR description"
+    ],
+    "guidance": [
+      "cmd/settler/main_test.go already holds the Postgres guard and setup; extend it rather than starting over.",
+      "\u00a77 requires a clear message naming the missing variable \u2014 assert on that, not merely that an error occurred.",
+      "Keep the binary's observable behaviour unchanged; this is coverage, not a rework."
+    ]
+  },
+  {
+    "title": "test(anchor): cover Run, the anchoring loop",
+    "complexity": "medium",
+    "area": "anchor",
+    "description": "`Run` at internal/anchor/anchor.go:215 measures 0% coverage. Drive it with a cancellable context and a stubbed clock so one tick is observable, then assert it honours cancellation and survives a tick that returns an error.",
+    "why": "`go tool cover -func` reports **0.0% for Run** at internal/anchor/anchor.go:215. Every one of this repository's daemons has the same gap: the loop that actually does the work on a schedule is the one thing no test drives. CLAUDE.md \u00a78 requires every I/O function to honour cancellation, and nothing demonstrates that these do. A loop that exits on the first error, or that ignores ctx.Done(), would look exactly like this in coverage.",
+    "criteria": [
+      "`Run` at internal/anchor/anchor.go:215 reports non-zero coverage",
+      "A test cancels the context and asserts Run returns promptly rather than waiting out its interval",
+      "A tick whose work returns an error is covered, asserting the loop continues rather than exiting",
+      "The test uses an injected interval or clock so it does not sleep for the real tick duration"
+    ],
+    "guidance": [
+      "Read internal/anchor/anchor.go around line 215 first: the loop's error handling is the behaviour worth pinning, not the happy tick.",
+      "CONTRIBUTING's convention is a small interface for exactly what the package needs \u2014 inject the ticker rather than mocking time globally.",
+      "Do not add a test that sleeps for the production interval; it will make the suite slow and flaky."
+    ]
+  },
+  {
+    "title": "test(indexer): cover Run, the ingestion loop",
+    "complexity": "medium",
+    "area": "indexer",
+    "description": "`Run` at internal/indexer/ingest.go:423 measures 0% coverage. Drive it with a cancellable context and a stubbed clock so one tick is observable, then assert it honours cancellation and survives a tick that returns an error.",
+    "why": "`go tool cover -func` reports **0.0% for Run** at internal/indexer/ingest.go:423. Every one of this repository's daemons has the same gap: the loop that actually does the work on a schedule is the one thing no test drives. CLAUDE.md \u00a78 requires every I/O function to honour cancellation, and nothing demonstrates that these do. A loop that exits on the first error, or that ignores ctx.Done(), would look exactly like this in coverage.",
+    "criteria": [
+      "`Run` at internal/indexer/ingest.go:423 reports non-zero coverage",
+      "A test cancels the context and asserts Run returns promptly rather than waiting out its interval",
+      "A tick whose work returns an error is covered, asserting the loop continues rather than exiting",
+      "The test uses an injected interval or clock so it does not sleep for the real tick duration"
+    ],
+    "guidance": [
+      "Read internal/indexer/ingest.go around line 423 first: the loop's error handling is the behaviour worth pinning, not the happy tick.",
+      "CONTRIBUTING's convention is a small interface for exactly what the package needs \u2014 inject the ticker rather than mocking time globally.",
+      "Do not add a test that sleeps for the production interval; it will make the suite slow and flaky."
+    ]
+  },
+  {
+    "title": "test(meter): cover Run, the period-closing loop",
+    "complexity": "medium",
+    "area": "meter",
+    "description": "`Run` at internal/meter/period.go:355 measures 0% coverage. Drive it with a cancellable context and a stubbed clock so one tick is observable, then assert it honours cancellation and survives a tick that returns an error.",
+    "why": "`go tool cover -func` reports **0.0% for Run** at internal/meter/period.go:355. Every one of this repository's daemons has the same gap: the loop that actually does the work on a schedule is the one thing no test drives. CLAUDE.md \u00a78 requires every I/O function to honour cancellation, and nothing demonstrates that these do. A loop that exits on the first error, or that ignores ctx.Done(), would look exactly like this in coverage.",
+    "criteria": [
+      "`Run` at internal/meter/period.go:355 reports non-zero coverage",
+      "A test cancels the context and asserts Run returns promptly rather than waiting out its interval",
+      "A tick whose work returns an error is covered, asserting the loop continues rather than exiting",
+      "The test uses an injected interval or clock so it does not sleep for the real tick duration"
+    ],
+    "guidance": [
+      "Read internal/meter/period.go around line 355 first: the loop's error handling is the behaviour worth pinning, not the happy tick.",
+      "CONTRIBUTING's convention is a small interface for exactly what the package needs \u2014 inject the ticker rather than mocking time globally.",
+      "Do not add a test that sleeps for the production interval; it will make the suite slow and flaky."
+    ]
+  },
+  {
+    "title": "test(pricebook): cover Run, the schedule refresh loop",
+    "complexity": "medium",
+    "area": "pricebook",
+    "description": "`Run` at internal/pricebook/pricebook.go:239 measures 0% coverage. Drive it with a cancellable context and a stubbed clock so one tick is observable, then assert it honours cancellation and survives a tick that returns an error.",
+    "why": "`go tool cover -func` reports **0.0% for Run** at internal/pricebook/pricebook.go:239. Every one of this repository's daemons has the same gap: the loop that actually does the work on a schedule is the one thing no test drives. CLAUDE.md \u00a78 requires every I/O function to honour cancellation, and nothing demonstrates that these do. A loop that exits on the first error, or that ignores ctx.Done(), would look exactly like this in coverage.",
+    "criteria": [
+      "`Run` at internal/pricebook/pricebook.go:239 reports non-zero coverage",
+      "A test cancels the context and asserts Run returns promptly rather than waiting out its interval",
+      "A tick whose work returns an error is covered, asserting the loop continues rather than exiting",
+      "The test uses an injected interval or clock so it does not sleep for the real tick duration"
+    ],
+    "guidance": [
+      "Read internal/pricebook/pricebook.go around line 239 first: the loop's error handling is the behaviour worth pinning, not the happy tick.",
+      "CONTRIBUTING's convention is a small interface for exactly what the package needs \u2014 inject the ticker rather than mocking time globally.",
+      "Do not add a test that sleeps for the production interval; it will make the suite slow and flaky."
+    ]
+  },
+  {
+    "title": "test(settle): cover Run, the settler tick loop",
+    "complexity": "medium",
+    "area": "settle",
+    "description": "`Run` at internal/settle/daemon.go:184 measures 0% coverage. Drive it with a cancellable context and a stubbed clock so one tick is observable, then assert it honours cancellation and survives a tick that returns an error.",
+    "why": "`go tool cover -func` reports **0.0% for Run** at internal/settle/daemon.go:184. Every one of this repository's daemons has the same gap: the loop that actually does the work on a schedule is the one thing no test drives. CLAUDE.md \u00a78 requires every I/O function to honour cancellation, and nothing demonstrates that these do. A loop that exits on the first error, or that ignores ctx.Done(), would look exactly like this in coverage.",
+    "criteria": [
+      "`Run` at internal/settle/daemon.go:184 reports non-zero coverage",
+      "A test cancels the context and asserts Run returns promptly rather than waiting out its interval",
+      "A tick whose work returns an error is covered, asserting the loop continues rather than exiting",
+      "The test uses an injected interval or clock so it does not sleep for the real tick duration"
+    ],
+    "guidance": [
+      "Read internal/settle/daemon.go around line 184 first: the loop's error handling is the behaviour worth pinning, not the happy tick.",
+      "CONTRIBUTING's convention is a small interface for exactly what the package needs \u2014 inject the ticker rather than mocking time globally.",
+      "Do not add a test that sleeps for the production interval; it will make the suite slow and flaky."
+    ]
+  },
+  {
+    "title": "test(meter): cover BilledAmount",
+    "complexity": "low",
+    "area": "meter",
+    "description": "`BilledAmount` at internal/meter/anchor.go:336 measures 0% coverage. Add a test covering its success path and each way it can fail.",
+    "why": "`go tool cover -func` reports **0.0% for BilledAmount** at internal/meter/anchor.go:336. CLAUDE.md \u00a78 requires \"every error path tested, not just happy paths\"; this function has neither. It is small enough that the test is short, which is exactly why it has been passed over.",
+    "criteria": [
+      "`BilledAmount` reports non-zero coverage",
+      "Both the success path and every error return are covered",
+      "Assertions check the returned value, not merely that no error occurred",
+      "`go test ./internal/meter/ -cover` improves"
+    ],
+    "guidance": [
+      "Read internal/meter/anchor.go:336 first; the error returns are the part worth pinning.",
+      "internal/meter's existing tests show the house patterns \u2014 match them rather than inventing a style.",
+      "If the function turns out to be unreachable in practice, a written finding saying so closes this instead."
+    ],
+    "good_first_issue": true,
+    "entry_point": "internal/meter/anchor.go"
+  },
+  {
+    "title": "test(meter): cover DueForAnchoring",
+    "complexity": "low",
+    "area": "meter",
+    "description": "`DueForAnchoring` at internal/meter/anchor.go:390 measures 0% coverage. Add a test covering its success path and each way it can fail.",
+    "why": "`go tool cover -func` reports **0.0% for DueForAnchoring** at internal/meter/anchor.go:390. CLAUDE.md \u00a78 requires \"every error path tested, not just happy paths\"; this function has neither. It is small enough that the test is short, which is exactly why it has been passed over.",
+    "criteria": [
+      "`DueForAnchoring` reports non-zero coverage",
+      "Both the success path and every error return are covered",
+      "Assertions check the returned value, not merely that no error occurred",
+      "`go test ./internal/meter/ -cover` improves"
+    ],
+    "guidance": [
+      "Read internal/meter/anchor.go:390 first; the error returns are the part worth pinning.",
+      "internal/meter's existing tests show the house patterns \u2014 match them rather than inventing a style.",
+      "If the function turns out to be unreachable in practice, a written finding saying so closes this instead."
+    ],
+    "good_first_issue": true,
+    "entry_point": "internal/meter/anchor.go"
+  },
+  {
+    "title": "test(meter): cover UnresolvedAttempts",
+    "complexity": "low",
+    "area": "meter",
+    "description": "`UnresolvedAttempts` at internal/meter/anchor.go:429 measures 0% coverage. Add a test covering its success path and each way it can fail.",
+    "why": "`go tool cover -func` reports **0.0% for UnresolvedAttempts** at internal/meter/anchor.go:429. CLAUDE.md \u00a78 requires \"every error path tested, not just happy paths\"; this function has neither. It is small enough that the test is short, which is exactly why it has been passed over.",
+    "criteria": [
+      "`UnresolvedAttempts` reports non-zero coverage",
+      "Both the success path and every error return are covered",
+      "Assertions check the returned value, not merely that no error occurred",
+      "`go test ./internal/meter/ -cover` improves"
+    ],
+    "guidance": [
+      "Read internal/meter/anchor.go:429 first; the error returns are the part worth pinning.",
+      "internal/meter's existing tests show the house patterns \u2014 match them rather than inventing a style.",
+      "If the function turns out to be unreachable in practice, a written finding saying so closes this instead."
+    ],
+    "good_first_issue": true,
+    "entry_point": "internal/meter/anchor.go"
+  },
+  {
+    "title": "test(pricebook): cover TTL",
+    "complexity": "low",
+    "area": "pricebook",
+    "description": "`TTL` at internal/pricebook/pricebook.go:182 measures 0% coverage. Add a test covering its success path and each way it can fail.",
+    "why": "`go tool cover -func` reports **0.0% for TTL** at internal/pricebook/pricebook.go:182. CLAUDE.md \u00a78 requires \"every error path tested, not just happy paths\"; this function has neither. It is small enough that the test is short, which is exactly why it has been passed over.",
+    "criteria": [
+      "`TTL` reports non-zero coverage",
+      "Both the success path and every error return are covered",
+      "Assertions check the returned value, not merely that no error occurred",
+      "`go test ./internal/pricebook/ -cover` improves"
+    ],
+    "guidance": [
+      "Read internal/pricebook/pricebook.go:182 first; the error returns are the part worth pinning.",
+      "internal/pricebook's existing tests show the house patterns \u2014 match them rather than inventing a style.",
+      "If the function turns out to be unreachable in practice, a written finding saying so closes this instead."
+    ],
+    "good_first_issue": true,
+    "entry_point": "internal/pricebook/pricebook.go"
+  },
+  {
+    "title": "test(pricebook): cover operators",
+    "complexity": "low",
+    "area": "pricebook",
+    "description": "`operators` at internal/pricebook/pricebook.go:258 measures 0% coverage. Add a test covering its success path and each way it can fail.",
+    "why": "`go tool cover -func` reports **0.0% for operators** at internal/pricebook/pricebook.go:258. CLAUDE.md \u00a78 requires \"every error path tested, not just happy paths\"; this function has neither. It is small enough that the test is short, which is exactly why it has been passed over.",
+    "criteria": [
+      "`operators` reports non-zero coverage",
+      "Both the success path and every error return are covered",
+      "Assertions check the returned value, not merely that no error occurred",
+      "`go test ./internal/pricebook/ -cover` improves"
+    ],
+    "guidance": [
+      "Read internal/pricebook/pricebook.go:258 first; the error returns are the part worth pinning.",
+      "internal/pricebook's existing tests show the house patterns \u2014 match them rather than inventing a style.",
+      "If the function turns out to be unreachable in practice, a written finding saying so closes this instead."
+    ],
+    "good_first_issue": true,
+    "entry_point": "internal/pricebook/pricebook.go"
+  },
+  {
+    "title": "test(settle): cover defaultJitter",
+    "complexity": "low",
+    "area": "settle",
+    "description": "`defaultJitter` at internal/settle/retry.go:80 measures 0% coverage. Add a test covering its success path and each way it can fail.",
+    "why": "`go tool cover -func` reports **0.0% for defaultJitter** at internal/settle/retry.go:80. CLAUDE.md \u00a78 requires \"every error path tested, not just happy paths\"; this function has neither. It is small enough that the test is short, which is exactly why it has been passed over.",
+    "criteria": [
+      "`defaultJitter` reports non-zero coverage",
+      "Both the success path and every error return are covered",
+      "Assertions check the returned value, not merely that no error occurred",
+      "`go test ./internal/settle/ -cover` improves"
+    ],
+    "guidance": [
+      "Read internal/settle/retry.go:80 first; the error returns are the part worth pinning.",
+      "internal/settle's existing tests show the house patterns \u2014 match them rather than inventing a style.",
+      "If the function turns out to be unreachable in practice, a written finding saying so closes this instead."
+    ],
+    "good_first_issue": true,
+    "entry_point": "internal/settle/retry.go"
+  },
+  {
+    "title": "test(settle): cover realSleep",
+    "complexity": "low",
+    "area": "settle",
+    "description": "`realSleep` at internal/settle/retry.go:88 measures 0% coverage. Add a test covering its success path and each way it can fail.",
+    "why": "`go tool cover -func` reports **0.0% for realSleep** at internal/settle/retry.go:88. CLAUDE.md \u00a78 requires \"every error path tested, not just happy paths\"; this function has neither. It is small enough that the test is short, which is exactly why it has been passed over.",
+    "criteria": [
+      "`realSleep` reports non-zero coverage",
+      "Both the success path and every error return are covered",
+      "Assertions check the returned value, not merely that no error occurred",
+      "`go test ./internal/settle/ -cover` improves"
+    ],
+    "guidance": [
+      "Read internal/settle/retry.go:88 first; the error returns are the part worth pinning.",
+      "internal/settle's existing tests show the house patterns \u2014 match them rather than inventing a style.",
+      "If the function turns out to be unreachable in practice, a written finding saying so closes this instead."
+    ],
+    "good_first_issue": true,
+    "entry_point": "internal/settle/retry.go"
+  },
+  {
+    "title": "test(stellar): cover ExtendStatementTTL",
+    "complexity": "low",
+    "area": "stellar",
+    "description": "`ExtendStatementTTL` at internal/stellar/registry.go:264 measures 0% coverage. Add a test covering its success path and each way it can fail.",
+    "why": "`go tool cover -func` reports **0.0% for ExtendStatementTTL** at internal/stellar/registry.go:264. CLAUDE.md \u00a78 requires \"every error path tested, not just happy paths\"; this function has neither. It is small enough that the test is short, which is exactly why it has been passed over.",
+    "criteria": [
+      "`ExtendStatementTTL` reports non-zero coverage",
+      "Both the success path and every error return are covered",
+      "Assertions check the returned value, not merely that no error occurred",
+      "`go test ./internal/stellar/ -cover` improves"
+    ],
+    "guidance": [
+      "Read internal/stellar/registry.go:264 first; the error returns are the part worth pinning.",
+      "internal/stellar's existing tests show the house patterns \u2014 match them rather than inventing a style.",
+      "If the function turns out to be unreachable in practice, a written finding saying so closes this instead."
+    ],
+    "good_first_issue": true,
+    "entry_point": "internal/stellar/registry.go"
+  },
+  {
+    "title": "docs(stellar): add a runnable example for Channel.To",
+    "complexity": "low",
+    "area": "stellar",
+    "description": "Add `ExampleChannel_To` for `Channel.To` (internal/stellar/channel.go:73, a method on `Channel`), which is compile-checked against the package's existing test stubs rather than a live dependency, with a comment stating why no `// Output:` is asserted.",
+    "why": "`Channel.To` is exported from `internal/stellar` at internal/stellar/channel.go:73 (`func (c *Channel) To(ctx context.Context) (string, error)`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It takes a `context.Context` and performs I/O, so a runnable example would need a live Postgres or Soroban endpoint. A compile-only example still documents the call shape and still breaks the build if the signature changes, which is the part worth protecting.",
+    "criteria": [
+      "`ExampleChannel_To` exists in `internal/stellar/channel_test.go` and compiles as part of the package's tests",
+      "It uses the stubs already defined in the package's tests and opens no real network or database connection",
+      "It constructs its context explicitly with a timeout, per CLAUDE.md \u00a78",
+      "It carries a comment explaining why no `// Output:` is asserted, so the omission is deliberate",
+      "`go test ./internal/stellar/...` passes without Postgres running"
+    ],
+    "guidance": [
+      "The declaration is at internal/stellar/channel.go:73 \u2014 read its doc comment first. This repository uses doc comments to record design decisions, and the example should agree with what is there rather than restate it.",
+      "`internal/stellar/channel_test.go` already tests this file \u2014 add the example there, or in a sibling `example_test.go` in the same package. `go test` only runs `Example*` functions that live alongside the package's other tests.",
+      "The name must be exactly `ExampleChannel_To` \u2014 Go attaches an example to a method only via the `ExampleType_Method` form. Naming it `ExampleTo` would silently document the package instead of `Channel.To`."
+    ],
+    "good_first_issue": true,
+    "entry_point": "internal/stellar/channel.go"
+  },
+  {
+    "title": "docs(stellar): add a runnable example for Channel.Token",
+    "complexity": "low",
+    "area": "stellar",
+    "description": "Add `ExampleChannel_Token` for `Channel.Token` (internal/stellar/channel.go:63, a method on `Channel`), which is compile-checked against the package's existing test stubs rather than a live dependency, with a comment stating why no `// Output:` is asserted.",
+    "why": "`Channel.Token` is exported from `internal/stellar` at internal/stellar/channel.go:63 (`func (c *Channel) Token(ctx context.Context) (string, error)`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It takes a `context.Context` and performs I/O, so a runnable example would need a live Postgres or Soroban endpoint. A compile-only example still documents the call shape and still breaks the build if the signature changes, which is the part worth protecting.",
+    "criteria": [
+      "`ExampleChannel_Token` exists in `internal/stellar/channel_test.go` and compiles as part of the package's tests",
+      "It uses the stubs already defined in the package's tests and opens no real network or database connection",
+      "It constructs its context explicitly with a timeout, per CLAUDE.md \u00a78",
+      "It carries a comment explaining why no `// Output:` is asserted, so the omission is deliberate",
+      "`go test ./internal/stellar/...` passes without Postgres running"
+    ],
+    "guidance": [
+      "The declaration is at internal/stellar/channel.go:63 \u2014 read its doc comment first. This repository uses doc comments to record design decisions, and the example should agree with what is there rather than restate it.",
+      "`internal/stellar/channel_test.go` already tests this file \u2014 add the example there, or in a sibling `example_test.go` in the same package. `go test` only runs `Example*` functions that live alongside the package's other tests.",
+      "The name must be exactly `ExampleChannel_Token` \u2014 Go attaches an example to a method only via the `ExampleType_Method` form. Naming it `ExampleToken` would silently document the package instead of `Channel.Token`."
+    ],
+    "good_first_issue": true,
+    "entry_point": "internal/stellar/channel.go"
+  },
+  {
+    "title": "docs(stellar): add a runnable example for Channel.TopUp",
+    "complexity": "low",
+    "area": "stellar",
+    "description": "Add `ExampleChannel_TopUp` for `Channel.TopUp` (internal/stellar/channel.go:169, a method on `Channel`), which is compile-checked against the package's existing test stubs rather than a live dependency, with a comment stating why no `// Output:` is asserted.",
+    "why": "`Channel.TopUp` is exported from `internal/stellar` at internal/stellar/channel.go:169 (`func (c *Channel) TopUp(ctx context.Context, signer *keypair.Full, amount *big.Int) (string, error)`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It takes a `context.Context` and performs I/O, so a runnable example would need a live Postgres or Soroban endpoint. A compile-only example still documents the call shape and still breaks the build if the signature changes, which is the part worth protecting.",
+    "criteria": [
+      "`ExampleChannel_TopUp` exists in `internal/stellar/channel_test.go` and compiles as part of the package's tests",
+      "It uses the stubs already defined in the package's tests and opens no real network or database connection",
+      "It constructs its context explicitly with a timeout, per CLAUDE.md \u00a78",
+      "It carries a comment explaining why no `// Output:` is asserted, so the omission is deliberate",
+      "`go test ./internal/stellar/...` passes without Postgres running"
+    ],
+    "guidance": [
+      "The declaration is at internal/stellar/channel.go:169 \u2014 read its doc comment first. This repository uses doc comments to record design decisions, and the example should agree with what is there rather than restate it.",
+      "`internal/stellar/channel_test.go` already tests this file \u2014 add the example there, or in a sibling `example_test.go` in the same package. `go test` only runs `Example*` functions that live alongside the package's other tests.",
+      "The name must be exactly `ExampleChannel_TopUp` \u2014 Go attaches an example to a method only via the `ExampleType_Method` form. Naming it `ExampleTopUp` would silently document the package instead of `Channel.TopUp`."
+    ],
+    "good_first_issue": true,
+    "entry_point": "internal/stellar/channel.go"
+  },
+  {
+    "title": "docs(stellar): add a runnable example for Channel.Withdrawn",
+    "complexity": "low",
+    "area": "stellar",
+    "description": "Add `ExampleChannel_Withdrawn` for `Channel.Withdrawn` (internal/stellar/channel.go:104, a method on `Channel`), which is compile-checked against the package's existing test stubs rather than a live dependency, with a comment stating why no `// Output:` is asserted.",
+    "why": "`Channel.Withdrawn` is exported from `internal/stellar` at internal/stellar/channel.go:104 (`func (c *Channel) Withdrawn(ctx context.Context) (*big.Int, error)`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It takes a `context.Context` and performs I/O, so a runnable example would need a live Postgres or Soroban endpoint. A compile-only example still documents the call shape and still breaks the build if the signature changes, which is the part worth protecting.",
+    "criteria": [
+      "`ExampleChannel_Withdrawn` exists in `internal/stellar/channel_test.go` and compiles as part of the package's tests",
+      "It uses the stubs already defined in the package's tests and opens no real network or database connection",
+      "It constructs its context explicitly with a timeout, per CLAUDE.md \u00a78",
+      "It carries a comment explaining why no `// Output:` is asserted, so the omission is deliberate",
+      "`go test ./internal/stellar/...` passes without Postgres running"
+    ],
+    "guidance": [
+      "The declaration is at internal/stellar/channel.go:104 \u2014 read its doc comment first. This repository uses doc comments to record design decisions, and the example should agree with what is there rather than restate it.",
+      "`internal/stellar/channel_test.go` already tests this file \u2014 add the example there, or in a sibling `example_test.go` in the same package. `go test` only runs `Example*` functions that live alongside the package's other tests.",
+      "The name must be exactly `ExampleChannel_Withdrawn` \u2014 Go attaches an example to a method only via the `ExampleType_Method` form. Naming it `ExampleWithdrawn` would silently document the package instead of `Channel.Withdrawn`."
+    ],
+    "good_first_issue": true,
+    "entry_point": "internal/stellar/channel.go"
+  },
+  {
+    "title": "docs(stellar): add a runnable example for Client.GetEvents",
+    "complexity": "low",
+    "area": "stellar",
+    "description": "Add `ExampleClient_GetEvents` for `Client.GetEvents` (internal/stellar/rpc.go:191, a method on `Client`), which is compile-checked against the package's existing test stubs rather than a live dependency, with a comment stating why no `// Output:` is asserted.",
+    "why": "`Client.GetEvents` is exported from `internal/stellar` at internal/stellar/rpc.go:191 (`func (c *Client) GetEvents(ctx context.Context, params GetEventsParams) (*GetEventsResult, error)`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It takes a `context.Context` and performs I/O, so a runnable example would need a live Postgres or Soroban endpoint. A compile-only example still documents the call shape and still breaks the build if the signature changes, which is the part worth protecting.",
+    "criteria": [
+      "`ExampleClient_GetEvents` exists in `internal/stellar/rpc_test.go` and compiles as part of the package's tests",
+      "It uses the stubs already defined in the package's tests and opens no real network or database connection",
+      "It constructs its context explicitly with a timeout, per CLAUDE.md \u00a78",
+      "It carries a comment explaining why no `// Output:` is asserted, so the omission is deliberate",
+      "`go test ./internal/stellar/...` passes without Postgres running"
+    ],
+    "guidance": [
+      "The declaration is at internal/stellar/rpc.go:191 \u2014 read its doc comment first. This repository uses doc comments to record design decisions, and the example should agree with what is there rather than restate it.",
+      "`internal/stellar/rpc_test.go` already tests this file \u2014 add the example there, or in a sibling `example_test.go` in the same package. `go test` only runs `Example*` functions that live alongside the package's other tests.",
+      "The name must be exactly `ExampleClient_GetEvents` \u2014 Go attaches an example to a method only via the `ExampleType_Method` form. Naming it `ExampleGetEvents` would silently document the package instead of `Client.GetEvents`."
+    ],
+    "good_first_issue": true,
+    "entry_point": "internal/stellar/rpc.go"
+  },
+  {
+    "title": "docs(stellar): add a runnable example for Client.GetLatestLedger",
+    "complexity": "low",
+    "area": "stellar",
+    "description": "Add `ExampleClient_GetLatestLedger` for `Client.GetLatestLedger` (internal/stellar/rpc.go:130, a method on `Client`), which is compile-checked against the package's existing test stubs rather than a live dependency, with a comment stating why no `// Output:` is asserted.",
+    "why": "`Client.GetLatestLedger` is exported from `internal/stellar` at internal/stellar/rpc.go:130 (`func (c *Client) GetLatestLedger(ctx context.Context) (*GetLatestLedgerResult, error)`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It takes a `context.Context` and performs I/O, so a runnable example would need a live Postgres or Soroban endpoint. A compile-only example still documents the call shape and still breaks the build if the signature changes, which is the part worth protecting.",
+    "criteria": [
+      "`ExampleClient_GetLatestLedger` exists in `internal/stellar/rpc_test.go` and compiles as part of the package's tests",
+      "It uses the stubs already defined in the package's tests and opens no real network or database connection",
+      "It constructs its context explicitly with a timeout, per CLAUDE.md \u00a78",
+      "It carries a comment explaining why no `// Output:` is asserted, so the omission is deliberate",
+      "`go test ./internal/stellar/...` passes without Postgres running"
+    ],
+    "guidance": [
+      "The declaration is at internal/stellar/rpc.go:130 \u2014 read its doc comment first. This repository uses doc comments to record design decisions, and the example should agree with what is there rather than restate it.",
+      "`internal/stellar/rpc_test.go` already tests this file \u2014 add the example there, or in a sibling `example_test.go` in the same package. `go test` only runs `Example*` functions that live alongside the package's other tests.",
+      "The name must be exactly `ExampleClient_GetLatestLedger` \u2014 Go attaches an example to a method only via the `ExampleType_Method` form. Naming it `ExampleGetLatestLedger` would silently document the package instead of `Client.GetLatestLedger`."
+    ],
+    "good_first_issue": true,
+    "entry_point": "internal/stellar/rpc.go"
+  },
+  {
+    "title": "docs(stellar): add a runnable example for Client.GetLedgerEntries",
+    "complexity": "low",
+    "area": "stellar",
+    "description": "Add `ExampleClient_GetLedgerEntries` for `Client.GetLedgerEntries` (internal/stellar/rpc.go:216, a method on `Client`), which is compile-checked against the package's existing test stubs rather than a live dependency, with a comment stating why no `// Output:` is asserted.",
+    "why": "`Client.GetLedgerEntries` is exported from `internal/stellar` at internal/stellar/rpc.go:216 (`func (c *Client) GetLedgerEntries(ctx context.Context, keys []string) (*GetLedgerEntriesResult, error)`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It takes a `context.Context` and performs I/O, so a runnable example would need a live Postgres or Soroban endpoint. A compile-only example still documents the call shape and still breaks the build if the signature changes, which is the part worth protecting.",
+    "criteria": [
+      "`ExampleClient_GetLedgerEntries` exists in `internal/stellar/rpc_test.go` and compiles as part of the package's tests",
+      "It uses the stubs already defined in the package's tests and opens no real network or database connection",
+      "It constructs its context explicitly with a timeout, per CLAUDE.md \u00a78",
+      "It carries a comment explaining why no `// Output:` is asserted, so the omission is deliberate",
+      "`go test ./internal/stellar/...` passes without Postgres running"
+    ],
+    "guidance": [
+      "The declaration is at internal/stellar/rpc.go:216 \u2014 read its doc comment first. This repository uses doc comments to record design decisions, and the example should agree with what is there rather than restate it.",
+      "`internal/stellar/rpc_test.go` already tests this file \u2014 add the example there, or in a sibling `example_test.go` in the same package. `go test` only runs `Example*` functions that live alongside the package's other tests.",
+      "The name must be exactly `ExampleClient_GetLedgerEntries` \u2014 Go attaches an example to a method only via the `ExampleType_Method` form. Naming it `ExampleGetLedgerEntries` would silently document the package instead of `Client.GetLedgerEntries`."
+    ],
+    "good_first_issue": true,
+    "entry_point": "internal/stellar/rpc.go"
+  },
+  {
+    "title": "docs(stellar): add a runnable example for Client.GetTransaction",
+    "complexity": "low",
+    "area": "stellar",
+    "description": "Add `ExampleClient_GetTransaction` for `Client.GetTransaction` (internal/stellar/rpc.go:370, a method on `Client`), which is compile-checked against the package's existing test stubs rather than a live dependency, with a comment stating why no `// Output:` is asserted.",
+    "why": "`Client.GetTransaction` is exported from `internal/stellar` at internal/stellar/rpc.go:370 (`func (c *Client) GetTransaction(ctx context.Context, hash string) (*GetTransactionResult, error)`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It takes a `context.Context` and performs I/O, so a runnable example would need a live Postgres or Soroban endpoint. A compile-only example still documents the call shape and still breaks the build if the signature changes, which is the part worth protecting.",
+    "criteria": [
+      "`ExampleClient_GetTransaction` exists in `internal/stellar/rpc_test.go` and compiles as part of the package's tests",
+      "It uses the stubs already defined in the package's tests and opens no real network or database connection",
+      "It constructs its context explicitly with a timeout, per CLAUDE.md \u00a78",
+      "It carries a comment explaining why no `// Output:` is asserted, so the omission is deliberate",
+      "`go test ./internal/stellar/...` passes without Postgres running"
+    ],
+    "guidance": [
+      "The declaration is at internal/stellar/rpc.go:370 \u2014 read its doc comment first. This repository uses doc comments to record design decisions, and the example should agree with what is there rather than restate it.",
+      "`internal/stellar/rpc_test.go` already tests this file \u2014 add the example there, or in a sibling `example_test.go` in the same package. `go test` only runs `Example*` functions that live alongside the package's other tests.",
+      "The name must be exactly `ExampleClient_GetTransaction` \u2014 Go attaches an example to a method only via the `ExampleType_Method` form. Naming it `ExampleGetTransaction` would silently document the package instead of `Client.GetTransaction`."
+    ],
+    "good_first_issue": true,
+    "entry_point": "internal/stellar/rpc.go"
+  },
+  {
+    "title": "docs(stellar): add a runnable example for Client.SendTransaction",
+    "complexity": "low",
+    "area": "stellar",
+    "description": "Add `ExampleClient_SendTransaction` for `Client.SendTransaction` (internal/stellar/rpc.go:320, a method on `Client`), which is compile-checked against the package's existing test stubs rather than a live dependency, with a comment stating why no `// Output:` is asserted.",
+    "why": "`Client.SendTransaction` is exported from `internal/stellar` at internal/stellar/rpc.go:320 (`func (c *Client) SendTransaction(ctx context.Context, transactionXDR string) (*SendTransactionResult, error)`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It takes a `context.Context` and performs I/O, so a runnable example would need a live Postgres or Soroban endpoint. A compile-only example still documents the call shape and still breaks the build if the signature changes, which is the part worth protecting.",
+    "criteria": [
+      "`ExampleClient_SendTransaction` exists in `internal/stellar/rpc_test.go` and compiles as part of the package's tests",
+      "It uses the stubs already defined in the package's tests and opens no real network or database connection",
+      "It constructs its context explicitly with a timeout, per CLAUDE.md \u00a78",
+      "It carries a comment explaining why no `// Output:` is asserted, so the omission is deliberate",
+      "`go test ./internal/stellar/...` passes without Postgres running"
+    ],
+    "guidance": [
+      "The declaration is at internal/stellar/rpc.go:320 \u2014 read its doc comment first. This repository uses doc comments to record design decisions, and the example should agree with what is there rather than restate it.",
+      "`internal/stellar/rpc_test.go` already tests this file \u2014 add the example there, or in a sibling `example_test.go` in the same package. `go test` only runs `Example*` functions that live alongside the package's other tests.",
+      "The name must be exactly `ExampleClient_SendTransaction` \u2014 Go attaches an example to a method only via the `ExampleType_Method` form. Naming it `ExampleSendTransaction` would silently document the package instead of `Client.SendTransaction`."
+    ],
+    "good_first_issue": true,
+    "entry_point": "internal/stellar/rpc.go"
+  },
+  {
+    "title": "docs(stellar): add a runnable example for Client.SimulateTransaction",
+    "complexity": "low",
+    "area": "stellar",
+    "description": "Add `ExampleClient_SimulateTransaction` for `Client.SimulateTransaction` (internal/stellar/rpc.go:290, a method on `Client`), which is compile-checked against the package's existing test stubs rather than a live dependency, with a comment stating why no `// Output:` is asserted.",
+    "why": "`Client.SimulateTransaction` is exported from `internal/stellar` at internal/stellar/rpc.go:290 (`func (c *Client) SimulateTransaction(ctx context.Context, params SimulateTransactionParams) (*SimulateTransactionResult, error)`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It takes a `context.Context` and performs I/O, so a runnable example would need a live Postgres or Soroban endpoint. A compile-only example still documents the call shape and still breaks the build if the signature changes, which is the part worth protecting.",
+    "criteria": [
+      "`ExampleClient_SimulateTransaction` exists in `internal/stellar/rpc_test.go` and compiles as part of the package's tests",
+      "It uses the stubs already defined in the package's tests and opens no real network or database connection",
+      "It constructs its context explicitly with a timeout, per CLAUDE.md \u00a78",
+      "It carries a comment explaining why no `// Output:` is asserted, so the omission is deliberate",
+      "`go test ./internal/stellar/...` passes without Postgres running"
+    ],
+    "guidance": [
+      "The declaration is at internal/stellar/rpc.go:290 \u2014 read its doc comment first. This repository uses doc comments to record design decisions, and the example should agree with what is there rather than restate it.",
+      "`internal/stellar/rpc_test.go` already tests this file \u2014 add the example there, or in a sibling `example_test.go` in the same package. `go test` only runs `Example*` functions that live alongside the package's other tests.",
+      "The name must be exactly `ExampleClient_SimulateTransaction` \u2014 Go attaches an example to a method only via the `ExampleType_Method` form. Naming it `ExampleSimulateTransaction` would silently document the package instead of `Client.SimulateTransaction`."
+    ],
+    "good_first_issue": true,
+    "entry_point": "internal/stellar/rpc.go"
+  },
+  {
+    "title": "docs(stellar): add a runnable example for InvokeAndSubmit",
+    "complexity": "low",
+    "area": "stellar",
+    "description": "Add `ExampleInvokeAndSubmit` for `InvokeAndSubmit` (internal/stellar/invoke.go:108), which is compile-checked against the package's existing test stubs rather than a live dependency, with a comment stating why no `// Output:` is asserted.",
+    "why": "`InvokeAndSubmit` is exported from `internal/stellar` at internal/stellar/invoke.go:108 (`func InvokeAndSubmit(ctx context.Context, client *Client, networkPassphrase string, signer *keypair.Full, contractID, function string, args []xdr.ScVal) (xdr.ScVal, string, error)`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It takes a `context.Context` and performs I/O, so a runnable example would need a live Postgres or Soroban endpoint. A compile-only example still documents the call shape and still breaks the build if the signature changes, which is the part worth protecting.",
+    "criteria": [
+      "`ExampleInvokeAndSubmit` exists in `internal/stellar/invoke_test.go` and compiles as part of the package's tests",
+      "It uses the stubs already defined in the package's tests and opens no real network or database connection",
+      "It constructs its context explicitly with a timeout, per CLAUDE.md \u00a78",
+      "It carries a comment explaining why no `// Output:` is asserted, so the omission is deliberate",
+      "`go test ./internal/stellar/...` passes without Postgres running"
+    ],
+    "guidance": [
+      "The declaration is at internal/stellar/invoke.go:108 \u2014 read its doc comment first. This repository uses doc comments to record design decisions, and the example should agree with what is there rather than restate it.",
+      "`internal/stellar/invoke_test.go` already tests this file \u2014 add the example there, or in a sibling `example_test.go` in the same package. `go test` only runs `Example*` functions that live alongside the package's other tests.",
+      "Reuse the stubs the package's tests already define; the narrow interfaces exist precisely so this works without a live endpoint."
+    ],
+    "good_first_issue": true,
+    "entry_point": "internal/stellar/invoke.go"
+  },
+  {
+    "title": "docs(stellar): add a runnable example for PriceBook.GetVersion",
+    "complexity": "low",
+    "area": "stellar",
+    "description": "Add `ExamplePriceBook_GetVersion` for `PriceBook.GetVersion` (internal/stellar/pricebook.go:89, a method on `PriceBook`), which is compile-checked against the package's existing test stubs rather than a live dependency, with a comment stating why no `// Output:` is asserted.",
+    "why": "`PriceBook.GetVersion` is exported from `internal/stellar` at internal/stellar/pricebook.go:89 (`func (p *PriceBook) GetVersion(ctx context.Context, operator string, version uint32) (*PriceBookVersion, error)`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It takes a `context.Context` and performs I/O, so a runnable example would need a live Postgres or Soroban endpoint. A compile-only example still documents the call shape and still breaks the build if the signature changes, which is the part worth protecting.",
+    "criteria": [
+      "`ExamplePriceBook_GetVersion` exists in `internal/stellar/pricebook_test.go` and compiles as part of the package's tests",
+      "It uses the stubs already defined in the package's tests and opens no real network or database connection",
+      "It constructs its context explicitly with a timeout, per CLAUDE.md \u00a78",
+      "It carries a comment explaining why no `// Output:` is asserted, so the omission is deliberate",
+      "`go test ./internal/stellar/...` passes without Postgres running"
+    ],
+    "guidance": [
+      "The declaration is at internal/stellar/pricebook.go:89 \u2014 read its doc comment first. This repository uses doc comments to record design decisions, and the example should agree with what is there rather than restate it.",
+      "`internal/stellar/pricebook_test.go` already tests this file \u2014 add the example there, or in a sibling `example_test.go` in the same package. `go test` only runs `Example*` functions that live alongside the package's other tests.",
+      "The name must be exactly `ExamplePriceBook_GetVersion` \u2014 Go attaches an example to a method only via the `ExampleType_Method` form. Naming it `ExampleGetVersion` would silently document the package instead of `PriceBook.GetVersion`."
+    ],
+    "good_first_issue": true,
+    "entry_point": "internal/stellar/pricebook.go"
+  },
+  {
+    "title": "docs(stellar): add a runnable example for PriceBook.Latest",
+    "complexity": "low",
+    "area": "stellar",
+    "description": "Add `ExamplePriceBook_Latest` for `PriceBook.Latest` (internal/stellar/pricebook.go:54, a method on `PriceBook`), which is compile-checked against the package's existing test stubs rather than a live dependency, with a comment stating why no `// Output:` is asserted.",
+    "why": "`PriceBook.Latest` is exported from `internal/stellar` at internal/stellar/pricebook.go:54 (`func (p *PriceBook) Latest(ctx context.Context, operator string) (uint32, error)`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It takes a `context.Context` and performs I/O, so a runnable example would need a live Postgres or Soroban endpoint. A compile-only example still documents the call shape and still breaks the build if the signature changes, which is the part worth protecting.",
+    "criteria": [
+      "`ExamplePriceBook_Latest` exists in `internal/stellar/pricebook_test.go` and compiles as part of the package's tests",
+      "It uses the stubs already defined in the package's tests and opens no real network or database connection",
+      "It constructs its context explicitly with a timeout, per CLAUDE.md \u00a78",
+      "It carries a comment explaining why no `// Output:` is asserted, so the omission is deliberate",
+      "`go test ./internal/stellar/...` passes without Postgres running"
+    ],
+    "guidance": [
+      "The declaration is at internal/stellar/pricebook.go:54 \u2014 read its doc comment first. This repository uses doc comments to record design decisions, and the example should agree with what is there rather than restate it.",
+      "`internal/stellar/pricebook_test.go` already tests this file \u2014 add the example there, or in a sibling `example_test.go` in the same package. `go test` only runs `Example*` functions that live alongside the package's other tests.",
+      "The name must be exactly `ExamplePriceBook_Latest` \u2014 Go attaches an example to a method only via the `ExampleType_Method` form. Naming it `ExampleLatest` would silently document the package instead of `PriceBook.Latest`."
+    ],
+    "good_first_issue": true,
+    "entry_point": "internal/stellar/pricebook.go"
+  },
+  {
+    "title": "docs(stellar): add a runnable example for PriceBook.Publish",
+    "complexity": "low",
+    "area": "stellar",
+    "description": "Add `ExamplePriceBook_Publish` for `PriceBook.Publish` (internal/stellar/pricebook.go:111, a method on `PriceBook`), which is compile-checked against the package's existing test stubs rather than a live dependency, with a comment stating why no `// Output:` is asserted.",
+    "why": "`PriceBook.Publish` is exported from `internal/stellar` at internal/stellar/pricebook.go:111 (`func (p *PriceBook) Publish(ctx context.Context, signer *keypair.Full, scheduleHash [32]byte, uri string, effectiveLedger uint32) (uint32, string, error)`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It takes a `context.Context` and performs I/O, so a runnable example would need a live Postgres or Soroban endpoint. A compile-only example still documents the call shape and still breaks the build if the signature changes, which is the part worth protecting.",
+    "criteria": [
+      "`ExamplePriceBook_Publish` exists in `internal/stellar/pricebook_test.go` and compiles as part of the package's tests",
+      "It uses the stubs already defined in the package's tests and opens no real network or database connection",
+      "It constructs its context explicitly with a timeout, per CLAUDE.md \u00a78",
+      "It carries a comment explaining why no `// Output:` is asserted, so the omission is deliberate",
+      "`go test ./internal/stellar/...` passes without Postgres running"
+    ],
+    "guidance": [
+      "The declaration is at internal/stellar/pricebook.go:111 \u2014 read its doc comment first. This repository uses doc comments to record design decisions, and the example should agree with what is there rather than restate it.",
+      "`internal/stellar/pricebook_test.go` already tests this file \u2014 add the example there, or in a sibling `example_test.go` in the same package. `go test` only runs `Example*` functions that live alongside the package's other tests.",
+      "The name must be exactly `ExamplePriceBook_Publish` \u2014 Go attaches an example to a method only via the `ExampleType_Method` form. Naming it `ExamplePublish` would silently document the package instead of `PriceBook.Publish`."
+    ],
+    "good_first_issue": true,
+    "entry_point": "internal/stellar/pricebook.go"
+  },
+  {
+    "title": "docs(stellar): add a runnable example for PriceBook.VersionAt",
+    "complexity": "low",
+    "area": "stellar",
+    "description": "Add `ExamplePriceBook_VersionAt` for `PriceBook.VersionAt` (internal/stellar/pricebook.go:71, a method on `PriceBook`), which is compile-checked against the package's existing test stubs rather than a live dependency, with a comment stating why no `// Output:` is asserted.",
+    "why": "`PriceBook.VersionAt` is exported from `internal/stellar` at internal/stellar/pricebook.go:71 (`func (p *PriceBook) VersionAt(ctx context.Context, operator string, ledger uint32) (uint32, error)`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It takes a `context.Context` and performs I/O, so a runnable example would need a live Postgres or Soroban endpoint. A compile-only example still documents the call shape and still breaks the build if the signature changes, which is the part worth protecting.",
+    "criteria": [
+      "`ExamplePriceBook_VersionAt` exists in `internal/stellar/pricebook_test.go` and compiles as part of the package's tests",
+      "It uses the stubs already defined in the package's tests and opens no real network or database connection",
+      "It constructs its context explicitly with a timeout, per CLAUDE.md \u00a78",
+      "It carries a comment explaining why no `// Output:` is asserted, so the omission is deliberate",
+      "`go test ./internal/stellar/...` passes without Postgres running"
+    ],
+    "guidance": [
+      "The declaration is at internal/stellar/pricebook.go:71 \u2014 read its doc comment first. This repository uses doc comments to record design decisions, and the example should agree with what is there rather than restate it.",
+      "`internal/stellar/pricebook_test.go` already tests this file \u2014 add the example there, or in a sibling `example_test.go` in the same package. `go test` only runs `Example*` functions that live alongside the package's other tests.",
+      "The name must be exactly `ExamplePriceBook_VersionAt` \u2014 Go attaches an example to a method only via the `ExampleType_Method` form. Naming it `ExampleVersionAt` would silently document the package instead of `PriceBook.VersionAt`."
+    ],
+    "good_first_issue": true,
+    "entry_point": "internal/stellar/pricebook.go"
+  },
+  {
+    "title": "docs(stellar): add a runnable example for SimulateCall",
+    "complexity": "low",
+    "area": "stellar",
+    "description": "Add `ExampleSimulateCall` for `SimulateCall` (internal/stellar/invoke.go:57), which is compile-checked against the package's existing test stubs rather than a live dependency, with a comment stating why no `// Output:` is asserted.",
+    "why": "`SimulateCall` is exported from `internal/stellar` at internal/stellar/invoke.go:57 (`func SimulateCall(ctx context.Context, client *Client, sourceAccount, contractID, function string, args []xdr.ScVal) (xdr.ScVal, error)`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It takes a `context.Context` and performs I/O, so a runnable example would need a live Postgres or Soroban endpoint. A compile-only example still documents the call shape and still breaks the build if the signature changes, which is the part worth protecting.",
+    "criteria": [
+      "`ExampleSimulateCall` exists in `internal/stellar/invoke_test.go` and compiles as part of the package's tests",
+      "It uses the stubs already defined in the package's tests and opens no real network or database connection",
+      "It constructs its context explicitly with a timeout, per CLAUDE.md \u00a78",
+      "It carries a comment explaining why no `// Output:` is asserted, so the omission is deliberate",
+      "`go test ./internal/stellar/...` passes without Postgres running"
+    ],
+    "guidance": [
+      "The declaration is at internal/stellar/invoke.go:57 \u2014 read its doc comment first. This repository uses doc comments to record design decisions, and the example should agree with what is there rather than restate it.",
+      "`internal/stellar/invoke_test.go` already tests this file \u2014 add the example there, or in a sibling `example_test.go` in the same package. `go test` only runs `Example*` functions that live alongside the package's other tests.",
+      "Reuse the stubs the package's tests already define; the narrow interfaces exist precisely so this works without a live endpoint."
+    ],
+    "good_first_issue": true,
+    "entry_point": "internal/stellar/invoke.go"
+  },
+  {
+    "title": "docs(stellar): add a runnable example for StatementRegistry.ExtendStatementTTL",
+    "complexity": "low",
+    "area": "stellar",
+    "description": "Add `ExampleStatementRegistry_ExtendStatementTTL` for `StatementRegistry.ExtendStatementTTL` (internal/stellar/registry.go:264, a method on `StatementRegistry`), which is compile-checked against the package's existing test stubs rather than a live dependency, with a comment stating why no `// Output:` is asserted.",
+    "why": "`StatementRegistry.ExtendStatementTTL` is exported from `internal/stellar` at internal/stellar/registry.go:264 (`func (r *StatementRegistry) ExtendStatementTTL(ctx context.Context, signer *keypair.Full, seq uint64, ledgers uint32) (string, error)`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It takes a `context.Context` and performs I/O, so a runnable example would need a live Postgres or Soroban endpoint. A compile-only example still documents the call shape and still breaks the build if the signature changes, which is the part worth protecting.",
+    "criteria": [
+      "`ExampleStatementRegistry_ExtendStatementTTL` exists in `internal/stellar/registry_test.go` and compiles as part of the package's tests",
+      "It uses the stubs already defined in the package's tests and opens no real network or database connection",
+      "It constructs its context explicitly with a timeout, per CLAUDE.md \u00a78",
+      "It carries a comment explaining why no `// Output:` is asserted, so the omission is deliberate",
+      "`go test ./internal/stellar/...` passes without Postgres running"
+    ],
+    "guidance": [
+      "The declaration is at internal/stellar/registry.go:264 \u2014 read its doc comment first. This repository uses doc comments to record design decisions, and the example should agree with what is there rather than restate it.",
+      "`internal/stellar/registry_test.go` already tests this file \u2014 add the example there, or in a sibling `example_test.go` in the same package. `go test` only runs `Example*` functions that live alongside the package's other tests.",
+      "The name must be exactly `ExampleStatementRegistry_ExtendStatementTTL` \u2014 Go attaches an example to a method only via the `ExampleType_Method` form. Naming it `ExampleExtendStatementTTL` would silently document the package instead of `StatementRegistry.ExtendStatementTTL`."
+    ],
+    "good_first_issue": true,
+    "entry_point": "internal/stellar/registry.go"
+  },
+  {
+    "title": "docs(stellar): add a runnable example for StatementRegistry.GetDispute",
+    "complexity": "low",
+    "area": "stellar",
+    "description": "Add `ExampleStatementRegistry_GetDispute` for `StatementRegistry.GetDispute` (internal/stellar/registry.go:324, a method on `StatementRegistry`), which is compile-checked against the package's existing test stubs rather than a live dependency, with a comment stating why no `// Output:` is asserted.",
+    "why": "`StatementRegistry.GetDispute` is exported from `internal/stellar` at internal/stellar/registry.go:324 (`func (r *StatementRegistry) GetDispute(ctx context.Context, operator string, seq uint64) (*Dispute, error)`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It takes a `context.Context` and performs I/O, so a runnable example would need a live Postgres or Soroban endpoint. A compile-only example still documents the call shape and still breaks the build if the signature changes, which is the part worth protecting.",
+    "criteria": [
+      "`ExampleStatementRegistry_GetDispute` exists in `internal/stellar/registry_test.go` and compiles as part of the package's tests",
+      "It uses the stubs already defined in the package's tests and opens no real network or database connection",
+      "It constructs its context explicitly with a timeout, per CLAUDE.md \u00a78",
+      "It carries a comment explaining why no `// Output:` is asserted, so the omission is deliberate",
+      "`go test ./internal/stellar/...` passes without Postgres running"
+    ],
+    "guidance": [
+      "The declaration is at internal/stellar/registry.go:324 \u2014 read its doc comment first. This repository uses doc comments to record design decisions, and the example should agree with what is there rather than restate it.",
+      "`internal/stellar/registry_test.go` already tests this file \u2014 add the example there, or in a sibling `example_test.go` in the same package. `go test` only runs `Example*` functions that live alongside the package's other tests.",
+      "The name must be exactly `ExampleStatementRegistry_GetDispute` \u2014 Go attaches an example to a method only via the `ExampleType_Method` form. Naming it `ExampleGetDispute` would silently document the package instead of `StatementRegistry.GetDispute`."
+    ],
+    "good_first_issue": true,
+    "entry_point": "internal/stellar/registry.go"
+  },
+  {
+    "title": "docs(stellar): add a runnable example for StatementRegistry.GetStatement",
+    "complexity": "low",
+    "area": "stellar",
+    "description": "Add `ExampleStatementRegistry_GetStatement` for `StatementRegistry.GetStatement` (internal/stellar/registry.go:278, a method on `StatementRegistry`), which is compile-checked against the package's existing test stubs rather than a live dependency, with a comment stating why no `// Output:` is asserted.",
+    "why": "`StatementRegistry.GetStatement` is exported from `internal/stellar` at internal/stellar/registry.go:278 (`func (r *StatementRegistry) GetStatement(ctx context.Context, operator string, seq uint64) (*Statement, error)`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It takes a `context.Context` and performs I/O, so a runnable example would need a live Postgres or Soroban endpoint. A compile-only example still documents the call shape and still breaks the build if the signature changes, which is the part worth protecting.",
+    "criteria": [
+      "`ExampleStatementRegistry_GetStatement` exists in `internal/stellar/registry_test.go` and compiles as part of the package's tests",
+      "It uses the stubs already defined in the package's tests and opens no real network or database connection",
+      "It constructs its context explicitly with a timeout, per CLAUDE.md \u00a78",
+      "It carries a comment explaining why no `// Output:` is asserted, so the omission is deliberate",
+      "`go test ./internal/stellar/...` passes without Postgres running"
+    ],
+    "guidance": [
+      "The declaration is at internal/stellar/registry.go:278 \u2014 read its doc comment first. This repository uses doc comments to record design decisions, and the example should agree with what is there rather than restate it.",
+      "`internal/stellar/registry_test.go` already tests this file \u2014 add the example there, or in a sibling `example_test.go` in the same package. `go test` only runs `Example*` functions that live alongside the package's other tests.",
+      "The name must be exactly `ExampleStatementRegistry_GetStatement` \u2014 Go attaches an example to a method only via the `ExampleType_Method` form. Naming it `ExampleGetStatement` would silently document the package instead of `StatementRegistry.GetStatement`."
+    ],
+    "good_first_issue": true,
+    "entry_point": "internal/stellar/registry.go"
+  },
+  {
+    "title": "docs(stellar): add a runnable example for StatementRegistry.ListStatements",
+    "complexity": "low",
+    "area": "stellar",
+    "description": "Add `ExampleStatementRegistry_ListStatements` for `StatementRegistry.ListStatements` (internal/stellar/registry.go:296, a method on `StatementRegistry`), which is compile-checked against the package's existing test stubs rather than a live dependency, with a comment stating why no `// Output:` is asserted.",
+    "why": "`StatementRegistry.ListStatements` is exported from `internal/stellar` at internal/stellar/registry.go:296 (`func (r *StatementRegistry) ListStatements(ctx context.Context, operator, consumer string) ([]uint64, error)`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It takes a `context.Context` and performs I/O, so a runnable example would need a live Postgres or Soroban endpoint. A compile-only example still documents the call shape and still breaks the build if the signature changes, which is the part worth protecting.",
+    "criteria": [
+      "`ExampleStatementRegistry_ListStatements` exists in `internal/stellar/registry_test.go` and compiles as part of the package's tests",
+      "It uses the stubs already defined in the package's tests and opens no real network or database connection",
+      "It constructs its context explicitly with a timeout, per CLAUDE.md \u00a78",
+      "It carries a comment explaining why no `// Output:` is asserted, so the omission is deliberate",
+      "`go test ./internal/stellar/...` passes without Postgres running"
+    ],
+    "guidance": [
+      "The declaration is at internal/stellar/registry.go:296 \u2014 read its doc comment first. This repository uses doc comments to record design decisions, and the example should agree with what is there rather than restate it.",
+      "`internal/stellar/registry_test.go` already tests this file \u2014 add the example there, or in a sibling `example_test.go` in the same package. `go test` only runs `Example*` functions that live alongside the package's other tests.",
+      "The name must be exactly `ExampleStatementRegistry_ListStatements` \u2014 Go attaches an example to a method only via the `ExampleType_Method` form. Naming it `ExampleListStatements` would silently document the package instead of `StatementRegistry.ListStatements`."
+    ],
+    "good_first_issue": true,
+    "entry_point": "internal/stellar/registry.go"
+  },
+  {
+    "title": "docs(stellar): add a runnable example for StatementRegistry.OpenDispute",
+    "complexity": "low",
+    "area": "stellar",
+    "description": "Add `ExampleStatementRegistry_OpenDispute` for `StatementRegistry.OpenDispute` (internal/stellar/registry.go:179, a method on `StatementRegistry`), which is compile-checked against the package's existing test stubs rather than a live dependency, with a comment stating why no `// Output:` is asserted.",
+    "why": "`StatementRegistry.OpenDispute` is exported from `internal/stellar` at internal/stellar/registry.go:179 (`func (r *StatementRegistry) OpenDispute(ctx context.Context, signer *keypair.Full, operator string, seq uint64, reasonHash [32]byte) (string, error)`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It takes a `context.Context` and performs I/O, so a runnable example would need a live Postgres or Soroban endpoint. A compile-only example still documents the call shape and still breaks the build if the signature changes, which is the part worth protecting.",
+    "criteria": [
+      "`ExampleStatementRegistry_OpenDispute` exists in `internal/stellar/registry_test.go` and compiles as part of the package's tests",
+      "It uses the stubs already defined in the package's tests and opens no real network or database connection",
+      "It constructs its context explicitly with a timeout, per CLAUDE.md \u00a78",
+      "It carries a comment explaining why no `// Output:` is asserted, so the omission is deliberate",
+      "`go test ./internal/stellar/...` passes without Postgres running"
+    ],
+    "guidance": [
+      "The declaration is at internal/stellar/registry.go:179 \u2014 read its doc comment first. This repository uses doc comments to record design decisions, and the example should agree with what is there rather than restate it.",
+      "`internal/stellar/registry_test.go` already tests this file \u2014 add the example there, or in a sibling `example_test.go` in the same package. `go test` only runs `Example*` functions that live alongside the package's other tests.",
+      "The name must be exactly `ExampleStatementRegistry_OpenDispute` \u2014 Go attaches an example to a method only via the `ExampleType_Method` form. Naming it `ExampleOpenDispute` would silently document the package instead of `StatementRegistry.OpenDispute`."
+    ],
+    "good_first_issue": true,
+    "entry_point": "internal/stellar/registry.go"
+  },
+  {
+    "title": "docs(stellar): add a runnable example for StatementRegistry.VerifyUsage",
+    "complexity": "low",
+    "area": "stellar",
+    "description": "Add `ExampleStatementRegistry_VerifyUsage` for `StatementRegistry.VerifyUsage` (internal/stellar/registry.go:155, a method on `StatementRegistry`), which is compile-checked against the package's existing test stubs rather than a live dependency, with a comment stating why no `// Output:` is asserted.",
+    "why": "`StatementRegistry.VerifyUsage` is exported from `internal/stellar` at internal/stellar/registry.go:155 (`func (r *StatementRegistry) VerifyUsage(ctx context.Context, operator string, seq uint64, leaf [32]byte, proof [][32]byte) (bool, error)`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It takes a `context.Context` and performs I/O, so a runnable example would need a live Postgres or Soroban endpoint. A compile-only example still documents the call shape and still breaks the build if the signature changes, which is the part worth protecting.",
+    "criteria": [
+      "`ExampleStatementRegistry_VerifyUsage` exists in `internal/stellar/registry_test.go` and compiles as part of the package's tests",
+      "It uses the stubs already defined in the package's tests and opens no real network or database connection",
+      "It constructs its context explicitly with a timeout, per CLAUDE.md \u00a78",
+      "It carries a comment explaining why no `// Output:` is asserted, so the omission is deliberate",
+      "`go test ./internal/stellar/...` passes without Postgres running"
+    ],
+    "guidance": [
+      "The declaration is at internal/stellar/registry.go:155 \u2014 read its doc comment first. This repository uses doc comments to record design decisions, and the example should agree with what is there rather than restate it.",
+      "`internal/stellar/registry_test.go` already tests this file \u2014 add the example there, or in a sibling `example_test.go` in the same package. `go test` only runs `Example*` functions that live alongside the package's other tests.",
+      "The name must be exactly `ExampleStatementRegistry_VerifyUsage` \u2014 Go attaches an example to a method only via the `ExampleType_Method` form. Naming it `ExampleVerifyUsage` would silently document the package instead of `StatementRegistry.VerifyUsage`."
+    ],
+    "good_first_issue": true,
+    "entry_point": "internal/stellar/registry.go"
+  },
+  {
+    "title": "docs(store): add a runnable example for Migrate",
+    "complexity": "low",
+    "area": "store",
+    "description": "Add `ExampleMigrate` for `Migrate` (internal/store/migrate.go:107), which is compile-checked against the package's existing test stubs rather than a live dependency, with a comment stating why no `// Output:` is asserted.",
+    "why": "`Migrate` is exported from `internal/store` at internal/store/migrate.go:107 (`func Migrate(ctx context.Context, pool *pgxpool.Pool, migrations []Migration) (newlyApplied []Migration, resultErr error)`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It takes a `context.Context` and performs I/O, so a runnable example would need a live Postgres or Soroban endpoint. A compile-only example still documents the call shape and still breaks the build if the signature changes, which is the part worth protecting.",
+    "criteria": [
+      "`ExampleMigrate` exists in `internal/store/migrate_test.go` and compiles as part of the package's tests",
+      "It uses the stubs already defined in the package's tests and opens no real network or database connection",
+      "It constructs its context explicitly with a timeout, per CLAUDE.md \u00a78",
+      "It carries a comment explaining why no `// Output:` is asserted, so the omission is deliberate",
+      "`go test ./internal/store/...` passes without Postgres running"
+    ],
+    "guidance": [
+      "The declaration is at internal/store/migrate.go:107 \u2014 read its doc comment first. This repository uses doc comments to record design decisions, and the example should agree with what is there rather than restate it.",
+      "`internal/store/migrate_test.go` already tests this file \u2014 add the example there, or in a sibling `example_test.go` in the same package. `go test` only runs `Example*` functions that live alongside the package's other tests.",
+      "Reuse the stubs the package's tests already define; the narrow interfaces exist precisely so this works without a live endpoint."
+    ],
+    "good_first_issue": true,
+    "entry_point": "internal/store/migrate.go"
+  },
+  {
+    "title": "docs(store): add a runnable example for RequestStore.RecordRequest",
+    "complexity": "low",
+    "area": "store",
+    "description": "Add `ExampleRequestStore_RecordRequest` for `RequestStore.RecordRequest` (internal/store/requests.go:46, a method on `RequestStore`), which is compile-checked against the package's existing test stubs rather than a live dependency, with a comment stating why no `// Output:` is asserted.",
+    "why": "`RequestStore.RecordRequest` is exported from `internal/store` at internal/store/requests.go:46 (`func (s *RequestStore) RecordRequest(ctx context.Context, req httpapi.RecordedRequest) error`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It takes a `context.Context` and performs I/O, so a runnable example would need a live Postgres or Soroban endpoint. A compile-only example still documents the call shape and still breaks the build if the signature changes, which is the part worth protecting.",
+    "criteria": [
+      "`ExampleRequestStore_RecordRequest` exists in `internal/store/requests_test.go` and compiles as part of the package's tests",
+      "It uses the stubs already defined in the package's tests and opens no real network or database connection",
+      "It constructs its context explicitly with a timeout, per CLAUDE.md \u00a78",
+      "It carries a comment explaining why no `// Output:` is asserted, so the omission is deliberate",
+      "`go test ./internal/store/...` passes without Postgres running"
+    ],
+    "guidance": [
+      "The declaration is at internal/store/requests.go:46 \u2014 read its doc comment first. This repository uses doc comments to record design decisions, and the example should agree with what is there rather than restate it.",
+      "`internal/store/requests_test.go` already tests this file \u2014 add the example there, or in a sibling `example_test.go` in the same package. `go test` only runs `Example*` functions that live alongside the package's other tests.",
+      "The name must be exactly `ExampleRequestStore_RecordRequest` \u2014 Go attaches an example to a method only via the `ExampleType_Method` form. Naming it `ExampleRecordRequest` would silently document the package instead of `RequestStore.RecordRequest`."
+    ],
+    "good_first_issue": true,
+    "entry_point": "internal/store/requests.go"
+  }
+]

@@ -15,7 +15,11 @@ import json, sys, os, re, collections
 # preserving the 2:1.5:1 tier ratio. Points are wave-level accounting and
 # deliberately do NOT appear in rendered issue bodies: repricing the ladder
 # must never require editing an already-filed issue.
-POINTS = {"high": 340, "medium": 255, "low": 165}
+# Point values per complexity tier -- the maintainer's to set. Repriced for
+# wave 4 so that the whole OPEN board (wave 3's 49 unclaimed issues plus
+# wave 4's 41) totals exactly 25000. Filed issues carry no point value in
+# their bodies, by design, so repricing never requires editing one.
+POINTS = {"high": 505, "medium": 380, "low": 245}
 REQUIRED = ("title", "complexity", "area", "description", "why", "criteria", "guidance")
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # Which wave to operate on. Defaults to the highest-numbered WAVE*_BACKLOG.json
