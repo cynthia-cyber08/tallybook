@@ -5,14 +5,14 @@
 
 # Wave 4 backlog
 
-**42 issues · 11700 points.**
+**42 issues · 4750 points.**
 
 | Tier | Label | Count | Points each | Subtotal |
 |---|---|---:|---:|---:|
-| high | `complexity: high` | 1 | 485 | 485 |
-| medium | `complexity: medium` | 9 | 375 | 3375 |
-| low | `complexity: low` | 32 | 245 | 7840 |
-| **total** | | **42** | | **11700** |
+| high | `complexity: high` | 1 | 200 | 200 |
+| medium | `complexity: medium` | 9 | 150 | 1350 |
+| low | `complexity: low` | 32 | 100 | 3200 |
+| **total** | | **42** | | **4750** |
 
 Complexity uses this repository's existing `complexity: low|medium|high` labels (see `gh label list`); `trivial` in the wave brief maps to `low`. Grades describe real scope, per `MAINTAINER.md` section 2 — they are not adjusted to reach a point total.
 
@@ -22,7 +22,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 1. test(stellar): cover the one-way-channel bindings, which are entirely untested
 
-`complexity: high` · 485 points · area `stellar`
+`complexity: high` · 200 points · area `stellar`
 
 **What's wrong.** `go tool cover -func` reports **0.0%** for all six functions in internal/stellar/channel.go: TopUp (:169), Settle (:185), Close (:200), CloseStart (:216), Refund (:228) and settleOrCloseArgs (:262). `Settle` is the call the settler makes to sweep earned revenue, and CLAUDE.md §1 states that unswept revenue is lost outright once the funder calls refund. These bindings target `one-way-channel`, which §4 requires be described as **unaudited** everywhere it appears — so this repository's own encoding of those calls is the only layer under our control, and none of it is exercised. A wrong argument order or a mis-encoded i128 here is a silent loss.
 
@@ -47,7 +47,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 2. test(collector): raise cmd/collector coverage above 85 percent
 
-`complexity: medium` · 375 points · area `workspace`
+`complexity: medium` · 150 points · area `workspace`
 
 **What's wrong.** `go test ./cmd/... -cover` reports **77.5% for cmd/collector**. The cmd packages are where §7's fail-fast-with-the-variable-named rule is actually enforced and where the daemons are wired together; an uncovered branch here is a binary that starts wrong or fails to shut down cleanly, which no internal package test catches. These were never measured until now.
 
@@ -70,7 +70,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 3. test(indexer): raise cmd/indexer coverage above 85 percent
 
-`complexity: medium` · 375 points · area `workspace`
+`complexity: medium` · 150 points · area `workspace`
 
 **What's wrong.** `go test ./cmd/... -cover` reports **66.1% for cmd/indexer**. The cmd packages are where §7's fail-fast-with-the-variable-named rule is actually enforced and where the daemons are wired together; an uncovered branch here is a binary that starts wrong or fails to shut down cleanly, which no internal package test catches. These were never measured until now.
 
@@ -93,7 +93,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 4. test(settler): raise cmd/settler coverage above 85 percent
 
-`complexity: medium` · 375 points · area `workspace`
+`complexity: medium` · 150 points · area `workspace`
 
 **What's wrong.** `go test ./cmd/... -cover` reports **67.1% for cmd/settler**. The cmd packages are where §7's fail-fast-with-the-variable-named rule is actually enforced and where the daemons are wired together; an uncovered branch here is a binary that starts wrong or fails to shut down cleanly, which no internal package test catches. These were never measured until now.
 
@@ -116,7 +116,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 5. test(anchor): cover Run, the anchoring loop
 
-`complexity: medium` · 375 points · area `anchor`
+`complexity: medium` · 150 points · area `anchor`
 
 **What's wrong.** `go tool cover -func` reports **0.0% for Run** at internal/anchor/anchor.go:215. Every one of this repository's daemons has the same gap: the loop that actually does the work on a schedule is the one thing no test drives. CLAUDE.md §8 requires every I/O function to honour cancellation, and nothing demonstrates that these do. A loop that exits on the first error, or that ignores ctx.Done(), would look exactly like this in coverage.
 
@@ -139,7 +139,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 6. test(indexer): cover Run, the ingestion loop
 
-`complexity: medium` · 375 points · area `indexer`
+`complexity: medium` · 150 points · area `indexer`
 
 **What's wrong.** `go tool cover -func` reports **0.0% for Run** at internal/indexer/ingest.go:423. Every one of this repository's daemons has the same gap: the loop that actually does the work on a schedule is the one thing no test drives. CLAUDE.md §8 requires every I/O function to honour cancellation, and nothing demonstrates that these do. A loop that exits on the first error, or that ignores ctx.Done(), would look exactly like this in coverage.
 
@@ -162,7 +162,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 7. test(meter): cover Run, the period-closing loop
 
-`complexity: medium` · 375 points · area `meter`
+`complexity: medium` · 150 points · area `meter`
 
 **What's wrong.** `go tool cover -func` reports **0.0% for Run** at internal/meter/period.go:355. Every one of this repository's daemons has the same gap: the loop that actually does the work on a schedule is the one thing no test drives. CLAUDE.md §8 requires every I/O function to honour cancellation, and nothing demonstrates that these do. A loop that exits on the first error, or that ignores ctx.Done(), would look exactly like this in coverage.
 
@@ -185,7 +185,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 8. test(pricebook): cover Run, the schedule refresh loop
 
-`complexity: medium` · 375 points · area `pricebook`
+`complexity: medium` · 150 points · area `pricebook`
 
 **What's wrong.** `go tool cover -func` reports **0.0% for Run** at internal/pricebook/pricebook.go:239. Every one of this repository's daemons has the same gap: the loop that actually does the work on a schedule is the one thing no test drives. CLAUDE.md §8 requires every I/O function to honour cancellation, and nothing demonstrates that these do. A loop that exits on the first error, or that ignores ctx.Done(), would look exactly like this in coverage.
 
@@ -208,7 +208,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 9. test(settle): cover Run, the settler tick loop
 
-`complexity: medium` · 375 points · area `settle`
+`complexity: medium` · 150 points · area `settle`
 
 **What's wrong.** `go tool cover -func` reports **0.0% for Run** at internal/settle/daemon.go:184. Every one of this repository's daemons has the same gap: the loop that actually does the work on a schedule is the one thing no test drives. CLAUDE.md §8 requires every I/O function to honour cancellation, and nothing demonstrates that these do. A loop that exits on the first error, or that ignores ctx.Done(), would look exactly like this in coverage.
 
@@ -231,7 +231,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 10. test(meter): cover BilledAmount
 
-`complexity: low` · 245 points · area `meter` · `good first issue`
+`complexity: low` · 100 points · area `meter` · `good first issue`
 
 **What's wrong.** `go tool cover -func` reports **0.0% for BilledAmount** at internal/meter/anchor.go:336. CLAUDE.md §8 requires "every error path tested, not just happy paths"; this function has neither. It is small enough that the test is short, which is exactly why it has been passed over.
 
@@ -256,7 +256,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 11. test(meter): cover DueForAnchoring
 
-`complexity: low` · 245 points · area `meter` · `good first issue`
+`complexity: low` · 100 points · area `meter` · `good first issue`
 
 **What's wrong.** `go tool cover -func` reports **0.0% for DueForAnchoring** at internal/meter/anchor.go:390. CLAUDE.md §8 requires "every error path tested, not just happy paths"; this function has neither. It is small enough that the test is short, which is exactly why it has been passed over.
 
@@ -281,7 +281,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 12. test(meter): cover UnresolvedAttempts
 
-`complexity: low` · 245 points · area `meter` · `good first issue`
+`complexity: low` · 100 points · area `meter` · `good first issue`
 
 **What's wrong.** `go tool cover -func` reports **0.0% for UnresolvedAttempts** at internal/meter/anchor.go:429. CLAUDE.md §8 requires "every error path tested, not just happy paths"; this function has neither. It is small enough that the test is short, which is exactly why it has been passed over.
 
@@ -306,7 +306,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 13. test(pricebook): cover TTL
 
-`complexity: low` · 245 points · area `pricebook` · `good first issue`
+`complexity: low` · 100 points · area `pricebook` · `good first issue`
 
 **What's wrong.** `go tool cover -func` reports **0.0% for TTL** at internal/pricebook/pricebook.go:182. CLAUDE.md §8 requires "every error path tested, not just happy paths"; this function has neither. It is small enough that the test is short, which is exactly why it has been passed over.
 
@@ -331,7 +331,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 14. test(pricebook): cover operators
 
-`complexity: low` · 245 points · area `pricebook` · `good first issue`
+`complexity: low` · 100 points · area `pricebook` · `good first issue`
 
 **What's wrong.** `go tool cover -func` reports **0.0% for operators** at internal/pricebook/pricebook.go:258. CLAUDE.md §8 requires "every error path tested, not just happy paths"; this function has neither. It is small enough that the test is short, which is exactly why it has been passed over.
 
@@ -356,7 +356,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 15. test(settle): cover defaultJitter
 
-`complexity: low` · 245 points · area `settle` · `good first issue`
+`complexity: low` · 100 points · area `settle` · `good first issue`
 
 **What's wrong.** `go tool cover -func` reports **0.0% for defaultJitter** at internal/settle/retry.go:80. CLAUDE.md §8 requires "every error path tested, not just happy paths"; this function has neither. It is small enough that the test is short, which is exactly why it has been passed over.
 
@@ -381,7 +381,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 16. test(settle): cover realSleep
 
-`complexity: low` · 245 points · area `settle` · `good first issue`
+`complexity: low` · 100 points · area `settle` · `good first issue`
 
 **What's wrong.** `go tool cover -func` reports **0.0% for realSleep** at internal/settle/retry.go:88. CLAUDE.md §8 requires "every error path tested, not just happy paths"; this function has neither. It is small enough that the test is short, which is exactly why it has been passed over.
 
@@ -406,7 +406,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 17. test(stellar): cover ExtendStatementTTL
 
-`complexity: low` · 245 points · area `stellar` · `good first issue`
+`complexity: low` · 100 points · area `stellar` · `good first issue`
 
 **What's wrong.** `go tool cover -func` reports **0.0% for ExtendStatementTTL** at internal/stellar/registry.go:264. CLAUDE.md §8 requires "every error path tested, not just happy paths"; this function has neither. It is small enough that the test is short, which is exactly why it has been passed over.
 
@@ -431,7 +431,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 18. docs(stellar): add a runnable example for Channel.To
 
-`complexity: low` · 245 points · area `stellar` · `good first issue`
+`complexity: low` · 100 points · area `stellar` · `good first issue`
 
 **What's wrong.** `Channel.To` is exported from `internal/stellar` at internal/stellar/channel.go:73 (`func (c *Channel) To(ctx context.Context) (string, error)`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It takes a `context.Context` and performs I/O, so a runnable example would need a live Postgres or Soroban endpoint. A compile-only example still documents the call shape and still breaks the build if the signature changes, which is the part worth protecting.
 
@@ -457,7 +457,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 19. docs(stellar): add a runnable example for Channel.Token
 
-`complexity: low` · 245 points · area `stellar` · `good first issue`
+`complexity: low` · 100 points · area `stellar` · `good first issue`
 
 **What's wrong.** `Channel.Token` is exported from `internal/stellar` at internal/stellar/channel.go:63 (`func (c *Channel) Token(ctx context.Context) (string, error)`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It takes a `context.Context` and performs I/O, so a runnable example would need a live Postgres or Soroban endpoint. A compile-only example still documents the call shape and still breaks the build if the signature changes, which is the part worth protecting.
 
@@ -483,7 +483,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 20. docs(stellar): add a runnable example for Channel.TopUp
 
-`complexity: low` · 245 points · area `stellar` · `good first issue`
+`complexity: low` · 100 points · area `stellar` · `good first issue`
 
 **What's wrong.** `Channel.TopUp` is exported from `internal/stellar` at internal/stellar/channel.go:169 (`func (c *Channel) TopUp(ctx context.Context, signer *keypair.Full, amount *big.Int) (string, error)`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It takes a `context.Context` and performs I/O, so a runnable example would need a live Postgres or Soroban endpoint. A compile-only example still documents the call shape and still breaks the build if the signature changes, which is the part worth protecting.
 
@@ -509,7 +509,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 21. docs(stellar): add a runnable example for Channel.Withdrawn
 
-`complexity: low` · 245 points · area `stellar` · `good first issue`
+`complexity: low` · 100 points · area `stellar` · `good first issue`
 
 **What's wrong.** `Channel.Withdrawn` is exported from `internal/stellar` at internal/stellar/channel.go:104 (`func (c *Channel) Withdrawn(ctx context.Context) (*big.Int, error)`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It takes a `context.Context` and performs I/O, so a runnable example would need a live Postgres or Soroban endpoint. A compile-only example still documents the call shape and still breaks the build if the signature changes, which is the part worth protecting.
 
@@ -535,7 +535,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 22. docs(stellar): add a runnable example for Client.GetEvents
 
-`complexity: low` · 245 points · area `stellar` · `good first issue`
+`complexity: low` · 100 points · area `stellar` · `good first issue`
 
 **What's wrong.** `Client.GetEvents` is exported from `internal/stellar` at internal/stellar/rpc.go:191 (`func (c *Client) GetEvents(ctx context.Context, params GetEventsParams) (*GetEventsResult, error)`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It takes a `context.Context` and performs I/O, so a runnable example would need a live Postgres or Soroban endpoint. A compile-only example still documents the call shape and still breaks the build if the signature changes, which is the part worth protecting.
 
@@ -561,7 +561,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 23. docs(stellar): add a runnable example for Client.GetLatestLedger
 
-`complexity: low` · 245 points · area `stellar` · `good first issue`
+`complexity: low` · 100 points · area `stellar` · `good first issue`
 
 **What's wrong.** `Client.GetLatestLedger` is exported from `internal/stellar` at internal/stellar/rpc.go:130 (`func (c *Client) GetLatestLedger(ctx context.Context) (*GetLatestLedgerResult, error)`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It takes a `context.Context` and performs I/O, so a runnable example would need a live Postgres or Soroban endpoint. A compile-only example still documents the call shape and still breaks the build if the signature changes, which is the part worth protecting.
 
@@ -587,7 +587,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 24. docs(stellar): add a runnable example for Client.GetLedgerEntries
 
-`complexity: low` · 245 points · area `stellar` · `good first issue`
+`complexity: low` · 100 points · area `stellar` · `good first issue`
 
 **What's wrong.** `Client.GetLedgerEntries` is exported from `internal/stellar` at internal/stellar/rpc.go:216 (`func (c *Client) GetLedgerEntries(ctx context.Context, keys []string) (*GetLedgerEntriesResult, error)`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It takes a `context.Context` and performs I/O, so a runnable example would need a live Postgres or Soroban endpoint. A compile-only example still documents the call shape and still breaks the build if the signature changes, which is the part worth protecting.
 
@@ -613,7 +613,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 25. docs(stellar): add a runnable example for Client.GetTransaction
 
-`complexity: low` · 245 points · area `stellar` · `good first issue`
+`complexity: low` · 100 points · area `stellar` · `good first issue`
 
 **What's wrong.** `Client.GetTransaction` is exported from `internal/stellar` at internal/stellar/rpc.go:370 (`func (c *Client) GetTransaction(ctx context.Context, hash string) (*GetTransactionResult, error)`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It takes a `context.Context` and performs I/O, so a runnable example would need a live Postgres or Soroban endpoint. A compile-only example still documents the call shape and still breaks the build if the signature changes, which is the part worth protecting.
 
@@ -639,7 +639,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 26. docs(stellar): add a runnable example for Client.SendTransaction
 
-`complexity: low` · 245 points · area `stellar` · `good first issue`
+`complexity: low` · 100 points · area `stellar` · `good first issue`
 
 **What's wrong.** `Client.SendTransaction` is exported from `internal/stellar` at internal/stellar/rpc.go:320 (`func (c *Client) SendTransaction(ctx context.Context, transactionXDR string) (*SendTransactionResult, error)`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It takes a `context.Context` and performs I/O, so a runnable example would need a live Postgres or Soroban endpoint. A compile-only example still documents the call shape and still breaks the build if the signature changes, which is the part worth protecting.
 
@@ -665,7 +665,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 27. docs(stellar): add a runnable example for Client.SimulateTransaction
 
-`complexity: low` · 245 points · area `stellar` · `good first issue`
+`complexity: low` · 100 points · area `stellar` · `good first issue`
 
 **What's wrong.** `Client.SimulateTransaction` is exported from `internal/stellar` at internal/stellar/rpc.go:290 (`func (c *Client) SimulateTransaction(ctx context.Context, params SimulateTransactionParams) (*SimulateTransactionResult, error)`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It takes a `context.Context` and performs I/O, so a runnable example would need a live Postgres or Soroban endpoint. A compile-only example still documents the call shape and still breaks the build if the signature changes, which is the part worth protecting.
 
@@ -691,7 +691,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 28. docs(stellar): add a runnable example for InvokeAndSubmit
 
-`complexity: low` · 245 points · area `stellar` · `good first issue`
+`complexity: low` · 100 points · area `stellar` · `good first issue`
 
 **What's wrong.** `InvokeAndSubmit` is exported from `internal/stellar` at internal/stellar/invoke.go:108 (`func InvokeAndSubmit(ctx context.Context, client *Client, networkPassphrase string, signer *keypair.Full, contractID, function string, args []xdr.ScVal) (xdr.ScVal, string, error)`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It takes a `context.Context` and performs I/O, so a runnable example would need a live Postgres or Soroban endpoint. A compile-only example still documents the call shape and still breaks the build if the signature changes, which is the part worth protecting.
 
@@ -717,7 +717,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 29. docs(stellar): add a runnable example for PriceBook.GetVersion
 
-`complexity: low` · 245 points · area `stellar` · `good first issue`
+`complexity: low` · 100 points · area `stellar` · `good first issue`
 
 **What's wrong.** `PriceBook.GetVersion` is exported from `internal/stellar` at internal/stellar/pricebook.go:89 (`func (p *PriceBook) GetVersion(ctx context.Context, operator string, version uint32) (*PriceBookVersion, error)`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It takes a `context.Context` and performs I/O, so a runnable example would need a live Postgres or Soroban endpoint. A compile-only example still documents the call shape and still breaks the build if the signature changes, which is the part worth protecting.
 
@@ -743,7 +743,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 30. docs(stellar): add a runnable example for PriceBook.Latest
 
-`complexity: low` · 245 points · area `stellar` · `good first issue`
+`complexity: low` · 100 points · area `stellar` · `good first issue`
 
 **What's wrong.** `PriceBook.Latest` is exported from `internal/stellar` at internal/stellar/pricebook.go:54 (`func (p *PriceBook) Latest(ctx context.Context, operator string) (uint32, error)`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It takes a `context.Context` and performs I/O, so a runnable example would need a live Postgres or Soroban endpoint. A compile-only example still documents the call shape and still breaks the build if the signature changes, which is the part worth protecting.
 
@@ -769,7 +769,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 31. docs(stellar): add a runnable example for PriceBook.Publish
 
-`complexity: low` · 245 points · area `stellar` · `good first issue`
+`complexity: low` · 100 points · area `stellar` · `good first issue`
 
 **What's wrong.** `PriceBook.Publish` is exported from `internal/stellar` at internal/stellar/pricebook.go:111 (`func (p *PriceBook) Publish(ctx context.Context, signer *keypair.Full, scheduleHash [32]byte, uri string, effectiveLedger uint32) (uint32, string, error)`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It takes a `context.Context` and performs I/O, so a runnable example would need a live Postgres or Soroban endpoint. A compile-only example still documents the call shape and still breaks the build if the signature changes, which is the part worth protecting.
 
@@ -795,7 +795,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 32. docs(stellar): add a runnable example for PriceBook.VersionAt
 
-`complexity: low` · 245 points · area `stellar` · `good first issue`
+`complexity: low` · 100 points · area `stellar` · `good first issue`
 
 **What's wrong.** `PriceBook.VersionAt` is exported from `internal/stellar` at internal/stellar/pricebook.go:71 (`func (p *PriceBook) VersionAt(ctx context.Context, operator string, ledger uint32) (uint32, error)`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It takes a `context.Context` and performs I/O, so a runnable example would need a live Postgres or Soroban endpoint. A compile-only example still documents the call shape and still breaks the build if the signature changes, which is the part worth protecting.
 
@@ -821,7 +821,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 33. docs(stellar): add a runnable example for SimulateCall
 
-`complexity: low` · 245 points · area `stellar` · `good first issue`
+`complexity: low` · 100 points · area `stellar` · `good first issue`
 
 **What's wrong.** `SimulateCall` is exported from `internal/stellar` at internal/stellar/invoke.go:57 (`func SimulateCall(ctx context.Context, client *Client, sourceAccount, contractID, function string, args []xdr.ScVal) (xdr.ScVal, error)`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It takes a `context.Context` and performs I/O, so a runnable example would need a live Postgres or Soroban endpoint. A compile-only example still documents the call shape and still breaks the build if the signature changes, which is the part worth protecting.
 
@@ -847,7 +847,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 34. docs(stellar): add a runnable example for StatementRegistry.ExtendStatementTTL
 
-`complexity: low` · 245 points · area `stellar` · `good first issue`
+`complexity: low` · 100 points · area `stellar` · `good first issue`
 
 **What's wrong.** `StatementRegistry.ExtendStatementTTL` is exported from `internal/stellar` at internal/stellar/registry.go:264 (`func (r *StatementRegistry) ExtendStatementTTL(ctx context.Context, signer *keypair.Full, seq uint64, ledgers uint32) (string, error)`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It takes a `context.Context` and performs I/O, so a runnable example would need a live Postgres or Soroban endpoint. A compile-only example still documents the call shape and still breaks the build if the signature changes, which is the part worth protecting.
 
@@ -873,7 +873,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 35. docs(stellar): add a runnable example for StatementRegistry.GetDispute
 
-`complexity: low` · 245 points · area `stellar` · `good first issue`
+`complexity: low` · 100 points · area `stellar` · `good first issue`
 
 **What's wrong.** `StatementRegistry.GetDispute` is exported from `internal/stellar` at internal/stellar/registry.go:324 (`func (r *StatementRegistry) GetDispute(ctx context.Context, operator string, seq uint64) (*Dispute, error)`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It takes a `context.Context` and performs I/O, so a runnable example would need a live Postgres or Soroban endpoint. A compile-only example still documents the call shape and still breaks the build if the signature changes, which is the part worth protecting.
 
@@ -899,7 +899,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 36. docs(stellar): add a runnable example for StatementRegistry.GetStatement
 
-`complexity: low` · 245 points · area `stellar` · `good first issue`
+`complexity: low` · 100 points · area `stellar` · `good first issue`
 
 **What's wrong.** `StatementRegistry.GetStatement` is exported from `internal/stellar` at internal/stellar/registry.go:278 (`func (r *StatementRegistry) GetStatement(ctx context.Context, operator string, seq uint64) (*Statement, error)`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It takes a `context.Context` and performs I/O, so a runnable example would need a live Postgres or Soroban endpoint. A compile-only example still documents the call shape and still breaks the build if the signature changes, which is the part worth protecting.
 
@@ -925,7 +925,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 37. docs(stellar): add a runnable example for StatementRegistry.ListStatements
 
-`complexity: low` · 245 points · area `stellar` · `good first issue`
+`complexity: low` · 100 points · area `stellar` · `good first issue`
 
 **What's wrong.** `StatementRegistry.ListStatements` is exported from `internal/stellar` at internal/stellar/registry.go:296 (`func (r *StatementRegistry) ListStatements(ctx context.Context, operator, consumer string) ([]uint64, error)`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It takes a `context.Context` and performs I/O, so a runnable example would need a live Postgres or Soroban endpoint. A compile-only example still documents the call shape and still breaks the build if the signature changes, which is the part worth protecting.
 
@@ -951,7 +951,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 38. docs(stellar): add a runnable example for StatementRegistry.OpenDispute
 
-`complexity: low` · 245 points · area `stellar` · `good first issue`
+`complexity: low` · 100 points · area `stellar` · `good first issue`
 
 **What's wrong.** `StatementRegistry.OpenDispute` is exported from `internal/stellar` at internal/stellar/registry.go:179 (`func (r *StatementRegistry) OpenDispute(ctx context.Context, signer *keypair.Full, operator string, seq uint64, reasonHash [32]byte) (string, error)`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It takes a `context.Context` and performs I/O, so a runnable example would need a live Postgres or Soroban endpoint. A compile-only example still documents the call shape and still breaks the build if the signature changes, which is the part worth protecting.
 
@@ -977,7 +977,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 39. docs(stellar): add a runnable example for StatementRegistry.VerifyUsage
 
-`complexity: low` · 245 points · area `stellar` · `good first issue`
+`complexity: low` · 100 points · area `stellar` · `good first issue`
 
 **What's wrong.** `StatementRegistry.VerifyUsage` is exported from `internal/stellar` at internal/stellar/registry.go:155 (`func (r *StatementRegistry) VerifyUsage(ctx context.Context, operator string, seq uint64, leaf [32]byte, proof [][32]byte) (bool, error)`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It takes a `context.Context` and performs I/O, so a runnable example would need a live Postgres or Soroban endpoint. A compile-only example still documents the call shape and still breaks the build if the signature changes, which is the part worth protecting.
 
@@ -1003,7 +1003,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 40. docs(store): add a runnable example for Migrate
 
-`complexity: low` · 245 points · area `store` · `good first issue`
+`complexity: low` · 100 points · area `store` · `good first issue`
 
 **What's wrong.** `Migrate` is exported from `internal/store` at internal/store/migrate.go:107 (`func Migrate(ctx context.Context, pool *pgxpool.Pool, migrations []Migration) (newlyApplied []Migration, resultErr error)`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It takes a `context.Context` and performs I/O, so a runnable example would need a live Postgres or Soroban endpoint. A compile-only example still documents the call shape and still breaks the build if the signature changes, which is the part worth protecting.
 
@@ -1029,7 +1029,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 41. docs(store): add a runnable example for RequestStore.RecordRequest
 
-`complexity: low` · 245 points · area `store` · `good first issue`
+`complexity: low` · 100 points · area `store` · `good first issue`
 
 **What's wrong.** `RequestStore.RecordRequest` is exported from `internal/store` at internal/store/requests.go:46 (`func (s *RequestStore) RecordRequest(ctx context.Context, req httpapi.RecordedRequest) error`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It takes a `context.Context` and performs I/O, so a runnable example would need a live Postgres or Soroban endpoint. A compile-only example still documents the call shape and still breaks the build if the signature changes, which is the part worth protecting.
 
@@ -1055,7 +1055,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 42. test(workspace): make the 38 Example functions that never execute assert their output
 
-`complexity: medium` · 375 points · area `workspace`
+`complexity: medium` · 150 points · area `workspace`
 
 **What's wrong.** `go test` only *executes* an example that has an `// Output:` (or `// Unordered output:`) comment; without one it is type-checked and then discarded. A sweep of every `_test.go` in the tree finds **41** examples with no output directive, of which only **3** carry a comment explaining the omission — leaving **38** that silently do nothing. Ten of them are in internal/stellar/channel_test.go, which is exactly why `go tool cover -func` reports 0.0% for the one-way-channel bindings despite examples appearing to exercise them. Wave 2 filed these as documentation work and its own acceptance criteria required either an asserted output or a stated reason; neither is present, so the examples read as verified behaviour while verifying nothing.
 

@@ -5,14 +5,14 @@
 
 # Wave 3 backlog
 
-**145 issues · 37065 points.**
+**145 issues · 15100 points.**
 
 | Tier | Label | Count | Points each | Subtotal |
 |---|---|---:|---:|---:|
-| high | `complexity: high` | 1 | 485 | 485 |
-| medium | `complexity: medium` | 10 | 375 | 3750 |
-| low | `complexity: low` | 134 | 245 | 32830 |
-| **total** | | **145** | | **37065** |
+| high | `complexity: high` | 1 | 200 | 200 |
+| medium | `complexity: medium` | 10 | 150 | 1500 |
+| low | `complexity: low` | 134 | 100 | 13400 |
+| **total** | | **145** | | **15100** |
 
 Complexity uses this repository's existing `complexity: low|medium|high` labels (see `gh label list`); `trivial` in the wave brief maps to `low`. Grades describe real scope, per `MAINTAINER.md` section 2 — they are not adjusted to reach a point total.
 
@@ -22,7 +22,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 1. test(settle): raise integration coverage of the settler above 60 percent
 
-`complexity: high` · 485 points · area `settle`
+`complexity: high` · 200 points · area `settle`
 
 **What's wrong.** `go test ./internal/... -cover` reports **8.4% for internal/settle**, the lowest of any package, against 1248 lines of source. CLAUDE.md §1 is explicit that this is "the component that decides whether the operator gets paid" and §6 that every decision in it favours durability. Much of the gap is that its tests need Postgres and skip without it, but that means the money path is effectively unexercised on any machine without Docker, and coverage in CI is the only place it is ever measured. A regression in Decide, Submit or ReconcileSubmitting would not be caught locally by anyone.
 
@@ -47,7 +47,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 2. test(convert): add the missing test file for NumericToBigInt
 
-`complexity: medium` · 375 points · area `convert`
+`complexity: medium` · 150 points · area `convert`
 
 **What's wrong.** `internal/convert` contains exactly one file, numeric.go, and **no test file whatsoever** — `go test -cover` reports 0.0%. NumericToBigInt at internal/convert/numeric.go:23 is the single conversion between Postgres NUMERIC(39,0) and the *big.Int every amount in this system is carried as, used by settle, meter and indexer alike. Its own doc comment records a bug found the hard way — a positive Exp from a real SUM() result — and nothing pins that behaviour. CLAUDE.md §8: a rounding bug here is a financial bug.
 
@@ -70,7 +70,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 3. test(indexer): raise measured coverage of internal/indexer
 
-`complexity: medium` · 375 points · area `indexer`
+`complexity: medium` · 150 points · area `indexer`
 
 **What's wrong.** `go test ./internal/... -cover` reports **12.8% for internal/indexer** against 874 lines. CLAUDE.md §8 requires "every error path tested, not just happy paths"; at this level most of them are not. Part of the gap is that the Postgres-backed tests skip without Docker, which means the real number is only ever observed in CI and nobody sees a regression locally.
 
@@ -93,7 +93,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 4. test(meter): raise measured coverage of internal/meter
 
-`complexity: medium` · 375 points · area `meter`
+`complexity: medium` · 150 points · area `meter`
 
 **What's wrong.** `go test ./internal/... -cover` reports **21.0% for internal/meter** against 1386 lines. CLAUDE.md §8 requires "every error path tested, not just happy paths"; at this level most of them are not. Part of the gap is that the Postgres-backed tests skip without Docker, which means the real number is only ever observed in CI and nobody sees a regression locally.
 
@@ -116,7 +116,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 5. test(store): raise measured coverage of internal/store
 
-`complexity: medium` · 375 points · area `store`
+`complexity: medium` · 150 points · area `store`
 
 **What's wrong.** `go test ./internal/... -cover` reports **28.0% for internal/store** against 299 lines. CLAUDE.md §8 requires "every error path tested, not just happy paths"; at this level most of them are not. Part of the gap is that the Postgres-backed tests skip without Docker, which means the real number is only ever observed in CI and nobody sees a regression locally.
 
@@ -139,7 +139,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 6. test(custody): raise measured coverage of internal/custody
 
-`complexity: medium` · 375 points · area `custody`
+`complexity: medium` · 150 points · area `custody`
 
 **What's wrong.** `go test ./internal/... -cover` reports **37.1% for internal/custody** against 276 lines. CLAUDE.md §8 requires "every error path tested, not just happy paths"; at this level most of them are not. Part of the gap is that the Postgres-backed tests skip without Docker, which means the real number is only ever observed in CI and nobody sees a regression locally.
 
@@ -162,7 +162,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 7. refactor(workspace): stop discarding errors from deferred Close calls
 
-`complexity: medium` · 375 points · area `workspace`
+`complexity: medium` · 150 points · area `workspace`
 
 **What's wrong.** CLAUDE.md §8 is unambiguous: "Never discard an error, not even in a defer — log it." There are **12** `defer x.Close()` sites in non-test code, including internal/stellar/rpc.go:96, internal/pricebook/fetch.go:70, internal/settle/metrics.go:135 and internal/settle/daemon.go:101. On an HTTP response body a dropped Close error is usually benign; on a pgx rows handle it can mask a connection the pool then reuses, which in the settler's metrics and daemon queries is the money path.
 
@@ -185,7 +185,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 8. test(pricebook): add a fuzz target for internal/pricebook
 
-`complexity: medium` · 375 points · area `pricebook`
+`complexity: medium` · 150 points · area `pricebook`
 
 **What's wrong.** The repository has 4 fuzz targets and **none of them covers internal/pricebook**. internal/pricebook/fetch.go takes a URI an operator published and reads a document off the network, so its inputs are not fully under this repository's control. CLAUDE.md §8 requires every error path tested; a fuzzer is the cheapest way to find the paths nobody enumerated.
 
@@ -208,7 +208,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 9. test(anchor): add a fuzz target for internal/anchor
 
-`complexity: medium` · 375 points · area `anchor`
+`complexity: medium` · 150 points · area `anchor`
 
 **What's wrong.** The repository has 4 fuzz targets and **none of them covers internal/anchor**. internal/anchor builds the statement that is submitted on chain, so its inputs are not fully under this repository's control. CLAUDE.md §8 requires every error path tested; a fuzzer is the cheapest way to find the paths nobody enumerated.
 
@@ -231,7 +231,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 10. test(convert): add a fuzz target for internal/convert
 
-`complexity: medium` · 375 points · area `convert`
+`complexity: medium` · 150 points · area `convert`
 
 **What's wrong.** The repository has 4 fuzz targets and **none of them covers internal/convert**. internal/convert converts every amount between Postgres and *big.Int, so its inputs are not fully under this repository's control. CLAUDE.md §8 requires every error path tested; a fuzzer is the cheapest way to find the paths nobody enumerated.
 
@@ -254,7 +254,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 11. test(anchor): make internal/anchor's coverage measurable without Postgres
 
-`complexity: medium` · 375 points · area `anchor`
+`complexity: medium` · 150 points · area `anchor`
 
 **What's wrong.** `go test ./internal/... -cover` reports **0.0% for internal/anchor** despite internal/anchor/anchor_test.go being 573 lines. Every one of those tests guards on Postgres and skips without it, so on any machine without Docker the package is entirely unexercised and the coverage number is silently zero. That matters because anchoring is where CLAUDE.md §4's PeriodSpansPriceChange constraint and §6's record-intent-before-submitting rule are enforced.
 
@@ -277,7 +277,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 12. refactor(stellar): remove the remaining panic from internal/stellar
 
-`complexity: low` · 245 points · area `stellar` · `good first issue`
+`complexity: low` · 100 points · area `stellar` · `good first issue`
 
 **What's wrong.** This is the only `panic(` left in non-test code under internal/. CLAUDE.md §8 states the rule without exception: "No panics outside main startup validation. A library function returns an error." Contract IDs reach this package from TB_PRICE_BOOK_ID and TB_STATEMENT_REGISTRY_ID (§7), so a malformed one crashes a daemon instead of failing at startup naming the variable.
 
@@ -302,7 +302,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 13. test(anchor): cover the ErrNoToken path
 
-`complexity: low` · 245 points · area `anchor` · `good first issue`
+`complexity: low` · 100 points · area `anchor` · `good first issue`
 
 **What's wrong.** Every other sentinel in this repository is referenced by at least one test; `ErrNoToken` and one sibling are the only two that are not. CLAUDE.md §8 requires sentinel errors to be "matched with errors.Is" and every error path tested. An untested sentinel is a branch nobody has demonstrated is reachable, which is also how a sentinel ends up unreachable without anyone noticing.
 
@@ -327,7 +327,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 14. test(anchor): cover the ErrUnknownChannel path
 
-`complexity: low` · 245 points · area `anchor` · `good first issue`
+`complexity: low` · 100 points · area `anchor` · `good first issue`
 
 **What's wrong.** Every other sentinel in this repository is referenced by at least one test; `ErrUnknownChannel` and one sibling are the only two that are not. CLAUDE.md §8 requires sentinel errors to be "matched with errors.Is" and every error path tested. An untested sentinel is a branch nobody has demonstrated is reachable, which is also how a sentinel ends up unreachable without anyone noticing.
 
@@ -352,7 +352,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 15. docs(stellar): add doc comments to the four exported Error methods
 
-`complexity: low` · 245 points · area `stellar` · `good first issue`
+`complexity: low` · 100 points · area `stellar` · `good first issue`
 
 **What's wrong.** CONTRIBUTING requires that "every exported identifier gets a doc comment", and 273 of this repository's 277 exported identifiers have one. The four that do not are all Error() methods: internal/stellar/xdr.go:25, internal/stellar/rpc.go:72, internal/stellar/invoke.go:35 and internal/stellar/invoke.go:46. These are the typed errors callers match with errors.As, so what they carry is exactly what a caller needs documented.
 
@@ -377,7 +377,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 16. fix(workspace): stop discarding write errors in the health handlers
 
-`complexity: low` · 245 points · area `workspace` · `good first issue`
+`complexity: low` · 100 points · area `workspace` · `good first issue`
 
 **What's wrong.** CLAUDE.md §8: "Never discard an error, not even in a defer — log it." There are seven `_, _ = w.Write(...)` sites across cmd/collector/main.go:139 and :147, cmd/collector/routes.go:111, cmd/indexer/main.go:95 and :107, and cmd/settler/main.go:108 and :116. A failed write to a health endpoint is usually a disconnected prober and genuinely uninteresting — but that is a judgement worth writing down once rather than expressing as a silent discard the rule forbids.
 
@@ -402,7 +402,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 17. test(httpserver): add a benchmark for internal/httpserver
 
-`complexity: low` · 245 points · area `httpserver` · `good first issue`
+`complexity: low` · 100 points · area `httpserver` · `good first issue`
 
 **What's wrong.** The repository has 5 benchmarks and none covers internal/httpserver. Without a recorded baseline there is no way to notice a regression: a benchmark whose numbers were never written down cannot detect one. internal/httpserver sits on a path every metered request or settle tick reaches, so its per-call cost is worth knowing.
 
@@ -427,7 +427,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 18. test(pricebook): add a benchmark for internal/pricebook
 
-`complexity: low` · 245 points · area `pricebook` · `good first issue`
+`complexity: low` · 100 points · area `pricebook` · `good first issue`
 
 **What's wrong.** The repository has 5 benchmarks and none covers internal/pricebook. Without a recorded baseline there is no way to notice a regression: a benchmark whose numbers were never written down cannot detect one. internal/pricebook sits on a path every metered request or settle tick reaches, so its per-call cost is worth knowing.
 
@@ -452,7 +452,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 19. test(convert): add a benchmark for internal/convert
 
-`complexity: low` · 245 points · area `convert` · `good first issue`
+`complexity: low` · 100 points · area `convert` · `good first issue`
 
 **What's wrong.** The repository has 5 benchmarks and none covers internal/convert. Without a recorded baseline there is no way to notice a regression: a benchmark whose numbers were never written down cannot detect one. internal/convert sits on a path every metered request or settle tick reaches, so its per-call cost is worth knowing.
 
@@ -477,7 +477,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 20. docs(convert): add a runnable example for NumericToBigInt
 
-`complexity: low` · 245 points · area `convert` · `good first issue`
+`complexity: low` · 100 points · area `convert` · `good first issue`
 
 **What's wrong.** `NumericToBigInt` is exported from `internal/convert` at internal/convert/numeric.go:23 (`func NumericToBigInt(n pgtype.Numeric) (*big.Int, error)`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It is deterministic, so the example can assert its exact output and will fail the build the moment the behaviour changes — which is what makes an example worth more here than another line of prose.
 
@@ -502,7 +502,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 21. docs(indexer): add a runnable example for Ingestor.ConsecutiveTickFailures
 
-`complexity: low` · 245 points · area `indexer` · `good first issue`
+`complexity: low` · 100 points · area `indexer` · `good first issue`
 
 **What's wrong.** `Ingestor.ConsecutiveTickFailures` is exported from `internal/indexer` at internal/indexer/ingest.go:151 (`func (ix *Ingestor) ConsecutiveTickFailures() uint64`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It is deterministic, so the example can assert its exact output and will fail the build the moment the behaviour changes — which is what makes an example worth more here than another line of prose.
 
@@ -527,7 +527,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 22. docs(indexer): add a runnable example for Metrics.ServeHTTP
 
-`complexity: low` · 245 points · area `indexer` · `good first issue`
+`complexity: low` · 100 points · area `indexer` · `good first issue`
 
 **What's wrong.** `Metrics.ServeHTTP` is exported from `internal/indexer` at internal/indexer/metrics.go:22 (`func (m *Metrics) ServeHTTP(w http.ResponseWriter, r *http.Request)`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It is deterministic, so the example can assert its exact output and will fail the build the moment the behaviour changes — which is what makes an example worth more here than another line of prose.
 
@@ -552,7 +552,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 23. docs(meter): add a runnable example for Catalog.Price
 
-`complexity: low` · 245 points · area `meter` · `good first issue`
+`complexity: low` · 100 points · area `meter` · `good first issue`
 
 **What's wrong.** `Catalog.Price` is exported from `internal/meter` at internal/meter/pricing.go:144 (`func (c *Catalog) Price(ledger uint32, method, pathTemplate string, units uint64) (*PricedRequest, error)`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It is deterministic, so the example can assert its exact output and will fail the build the moment the behaviour changes — which is what makes an example worth more here than another line of prose.
 
@@ -577,7 +577,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 24. docs(pricebook): add a runnable example for Source.TTL
 
-`complexity: low` · 245 points · area `pricebook` · `good first issue`
+`complexity: low` · 100 points · area `pricebook` · `good first issue`
 
 **What's wrong.** `Source.TTL` is exported from `internal/pricebook` at internal/pricebook/pricebook.go:182 (`func (s *Source) TTL() time.Duration`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It is deterministic, so the example can assert its exact output and will fail the build the moment the behaviour changes — which is what makes an example worth more here than another line of prose.
 
@@ -602,7 +602,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 25. docs(anchor): add a runnable example for NewDriver
 
-`complexity: low` · 245 points · area `anchor` · `good first issue`
+`complexity: low` · 100 points · area `anchor` · `good first issue`
 
 **What's wrong.** `NewDriver` is exported from `internal/anchor` at internal/anchor/anchor.go:102 (`func NewDriver(cfg Config) (*Driver, error)`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It is a parse or construction entry point, so the valuable half of the example is the rejection: showing which sentinel a malformed input produces documents the contract far better than the signature does.
 
@@ -627,7 +627,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 26. docs(indexer): add a runnable example for NewMetrics
 
-`complexity: low` · 245 points · area `indexer` · `good first issue`
+`complexity: low` · 100 points · area `indexer` · `good first issue`
 
 **What's wrong.** `NewMetrics` is exported from `internal/indexer` at internal/indexer/metrics.go:16 (`func NewMetrics(ingestor *Ingestor) *Metrics`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It is a parse or construction entry point, so the valuable half of the example is the rejection: showing which sentinel a malformed input produces documents the contract far better than the signature does.
 
@@ -652,7 +652,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 27. docs(pricebook): add a runnable example for NewHTTPFetcher
 
-`complexity: low` · 245 points · area `pricebook` · `good first issue`
+`complexity: low` · 100 points · area `pricebook` · `good first issue`
 
 **What's wrong.** `NewHTTPFetcher` is exported from `internal/pricebook` at internal/pricebook/fetch.go:35 (`func NewHTTPFetcher(client *http.Client) *HTTPFetcher`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It is a parse or construction entry point, so the valuable half of the example is the rejection: showing which sentinel a malformed input produces documents the contract far better than the signature does.
 
@@ -677,7 +677,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 28. docs(pricebook): add a runnable example for NewSource
 
-`complexity: low` · 245 points · area `pricebook` · `good first issue`
+`complexity: low` · 100 points · area `pricebook` · `good first issue`
 
 **What's wrong.** `NewSource` is exported from `internal/pricebook` at internal/pricebook/pricebook.go:156 (`func NewSource(cfg Config) (*Source, error)`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It is a parse or construction entry point, so the valuable half of the example is the rejection: showing which sentinel a malformed input produces documents the contract far better than the signature does.
 
@@ -702,7 +702,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 29. docs(anchor): add a runnable example for Config
 
-`complexity: low` · 245 points · area `anchor` · `good first issue`
+`complexity: low` · 100 points · area `anchor` · `good first issue`
 
 **What's wrong.** `Config` is exported from `internal/anchor` at internal/anchor/anchor.go:63 (`type Config struct`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It is an exported type with no example, so nothing in the package documentation shows which fields a caller is expected to set versus which the package fills in. That is exactly the question an example answers and a doc comment usually does not.
 
@@ -727,7 +727,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 30. docs(anchor): add a runnable example for Driver
 
-`complexity: low` · 245 points · area `anchor` · `good first issue`
+`complexity: low` · 100 points · area `anchor` · `good first issue`
 
 **What's wrong.** `Driver` is exported from `internal/anchor` at internal/anchor/anchor.go:90 (`type Driver struct`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It is an exported type with no example, so nothing in the package documentation shows which fields a caller is expected to set versus which the package fills in. That is exactly the question an example answers and a doc comment usually does not.
 
@@ -752,7 +752,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 31. docs(httpapi): add a runnable example for PeriodOpener
 
-`complexity: low` · 245 points · area `httpapi` · `good first issue`
+`complexity: low` · 100 points · area `httpapi` · `good first issue`
 
 **What's wrong.** `PeriodOpener` is exported from `internal/httpapi` at internal/httpapi/metering.go:67 (`type PeriodOpener interface`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It is an exported type with no example, so nothing in the package documentation shows which fields a caller is expected to set versus which the package fills in. That is exactly the question an example answers and a doc comment usually does not.
 
@@ -777,7 +777,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 32. docs(httpserver): add a runnable example for Timeouts
 
-`complexity: low` · 245 points · area `httpserver` · `good first issue`
+`complexity: low` · 100 points · area `httpserver` · `good first issue`
 
 **What's wrong.** `Timeouts` is exported from `internal/httpserver` at internal/httpserver/server.go:12 (`type Timeouts struct`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It is an exported type with no example, so nothing in the package documentation shows which fields a caller is expected to set versus which the package fills in. That is exactly the question an example answers and a doc comment usually does not.
 
@@ -802,7 +802,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 33. docs(indexer): add a runnable example for Metrics
 
-`complexity: low` · 245 points · area `indexer` · `good first issue`
+`complexity: low` · 100 points · area `indexer` · `good first issue`
 
 **What's wrong.** `Metrics` is exported from `internal/indexer` at internal/indexer/metrics.go:11 (`type Metrics struct`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It is an exported type with no example, so nothing in the package documentation shows which fields a caller is expected to set versus which the package fills in. That is exactly the question an example answers and a doc comment usually does not.
 
@@ -827,7 +827,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 34. docs(meter): add a runnable example for AnchorCandidate
 
-`complexity: low` · 245 points · area `meter` · `good first issue`
+`complexity: low` · 100 points · area `meter` · `good first issue`
 
 **What's wrong.** `AnchorCandidate` is exported from `internal/meter` at internal/meter/anchor.go:364 (`type AnchorCandidate struct`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It is an exported type with no example, so nothing in the package documentation shows which fields a caller is expected to set versus which the package fills in. That is exactly the question an example answers and a doc comment usually does not.
 
@@ -852,7 +852,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 35. docs(meter): add a runnable example for AnchorStatus
 
-`complexity: low` · 245 points · area `meter` · `good first issue`
+`complexity: low` · 100 points · area `meter` · `good first issue`
 
 **What's wrong.** `AnchorStatus` is exported from `internal/meter` at internal/meter/status.go:17 (`type AnchorStatus string`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It is an exported type with no example, so nothing in the package documentation shows which fields a caller is expected to set versus which the package fills in. That is exactly the question an example answers and a doc comment usually does not.
 
@@ -877,7 +877,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 36. docs(meter): add a runnable example for PeriodCloser
 
-`complexity: low` · 245 points · area `meter` · `good first issue`
+`complexity: low` · 100 points · area `meter` · `good first issue`
 
 **What's wrong.** `PeriodCloser` is exported from `internal/meter` at internal/meter/period.go:42 (`type PeriodCloser struct`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It is an exported type with no example, so nothing in the package documentation shows which fields a caller is expected to set versus which the package fills in. That is exactly the question an example answers and a doc comment usually does not.
 
@@ -902,7 +902,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 37. docs(meter): add a runnable example for PeriodStatus
 
-`complexity: low` · 245 points · area `meter` · `good first issue`
+`complexity: low` · 100 points · area `meter` · `good first issue`
 
 **What's wrong.** `PeriodStatus` is exported from `internal/meter` at internal/meter/status.go:6 (`type PeriodStatus string`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It is an exported type with no example, so nothing in the package documentation shows which fields a caller is expected to set versus which the package fills in. That is exactly the question an example answers and a doc comment usually does not.
 
@@ -927,7 +927,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 38. docs(meter): add a runnable example for PricedRequest
 
-`complexity: low` · 245 points · area `meter` · `good first issue`
+`complexity: low` · 100 points · area `meter` · `good first issue`
 
 **What's wrong.** `PricedRequest` is exported from `internal/meter` at internal/meter/pricing.go:128 (`type PricedRequest struct`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It is an exported type with no example, so nothing in the package documentation shows which fields a caller is expected to set versus which the package fills in. That is exactly the question an example answers and a doc comment usually does not.
 
@@ -952,7 +952,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 39. docs(meter): add a runnable example for Pricer
 
-`complexity: low` · 245 points · area `meter` · `good first issue`
+`complexity: low` · 100 points · area `meter` · `good first issue`
 
 **What's wrong.** `Pricer` is exported from `internal/meter` at internal/meter/pricing.go:161 (`type Pricer struct`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It is an exported type with no example, so nothing in the package documentation shows which fields a caller is expected to set versus which the package fills in. That is exactly the question an example answers and a doc comment usually does not.
 
@@ -977,7 +977,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 40. docs(meter): add a runnable example for ReconcileResult
 
-`complexity: low` · 245 points · area `meter` · `good first issue`
+`complexity: low` · 100 points · area `meter` · `good first issue`
 
 **What's wrong.** `ReconcileResult` is exported from `internal/meter` at internal/meter/anchor.go:569 (`type ReconcileResult struct`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It is an exported type with no example, so nothing in the package documentation shows which fields a caller is expected to set versus which the package fills in. That is exactly the question an example answers and a doc comment usually does not.
 
@@ -1002,7 +1002,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 41. docs(meter): add a runnable example for Rule
 
-`complexity: low` · 245 points · area `meter` · `good first issue`
+`complexity: low` · 100 points · area `meter` · `good first issue`
 
 **What's wrong.** `Rule` is exported from `internal/meter` at internal/meter/schedule.go:40 (`type Rule struct`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It is an exported type with no example, so nothing in the package documentation shows which fields a caller is expected to set versus which the package fills in. That is exactly the question an example answers and a doc comment usually does not.
 
@@ -1027,7 +1027,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 42. docs(meter): add a runnable example for Schedule
 
-`complexity: low` · 245 points · area `meter` · `good first issue`
+`complexity: low` · 100 points · area `meter` · `good first issue`
 
 **What's wrong.** `Schedule` is exported from `internal/meter` at internal/meter/schedule.go:53 (`type Schedule struct`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It is an exported type with no example, so nothing in the package documentation shows which fields a caller is expected to set versus which the package fills in. That is exactly the question an example answers and a doc comment usually does not.
 
@@ -1052,7 +1052,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 43. docs(meter): add a runnable example for Scope
 
-`complexity: low` · 245 points · area `meter` · `good first issue`
+`complexity: low` · 100 points · area `meter` · `good first issue`
 
 **What's wrong.** `Scope` is exported from `internal/meter` at internal/meter/period.go:18 (`type Scope struct`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It is an exported type with no example, so nothing in the package documentation shows which fields a caller is expected to set versus which the package fills in. That is exactly the question an example answers and a doc comment usually does not.
 
@@ -1077,7 +1077,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 44. docs(meter): add a runnable example for StatementReader
 
-`complexity: low` · 245 points · area `meter` · `good first issue`
+`complexity: low` · 100 points · area `meter` · `good first issue`
 
 **What's wrong.** `StatementReader` is exported from `internal/meter` at internal/meter/anchor.go:83 (`type StatementReader interface`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It is an exported type with no example, so nothing in the package documentation shows which fields a caller is expected to set versus which the package fills in. That is exactly the question an example answers and a doc comment usually does not.
 
@@ -1102,7 +1102,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 45. docs(pricebook): add a runnable example for Config
 
-`complexity: low` · 245 points · area `pricebook` · `good first issue`
+`complexity: low` · 100 points · area `pricebook` · `good first issue`
 
 **What's wrong.** `Config` is exported from `internal/pricebook` at internal/pricebook/pricebook.go:100 (`type Config struct`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It is an exported type with no example, so nothing in the package documentation shows which fields a caller is expected to set versus which the package fills in. That is exactly the question an example answers and a doc comment usually does not.
 
@@ -1127,7 +1127,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 46. docs(pricebook): add a runnable example for HTTPFetcher
 
-`complexity: low` · 245 points · area `pricebook` · `good first issue`
+`complexity: low` · 100 points · area `pricebook` · `good first issue`
 
 **What's wrong.** `HTTPFetcher` is exported from `internal/pricebook` at internal/pricebook/fetch.go:25 (`type HTTPFetcher struct`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It is an exported type with no example, so nothing in the package documentation shows which fields a caller is expected to set versus which the package fills in. That is exactly the question an example answers and a doc comment usually does not.
 
@@ -1152,7 +1152,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 47. docs(pricebook): add a runnable example for VersionReader
 
-`complexity: low` · 245 points · area `pricebook` · `good first issue`
+`complexity: low` · 100 points · area `pricebook` · `good first issue`
 
 **What's wrong.** `VersionReader` is exported from `internal/pricebook` at internal/pricebook/pricebook.go:88 (`type VersionReader interface`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It is an exported type with no example, so nothing in the package documentation shows which fields a caller is expected to set versus which the package fills in. That is exactly the question an example answers and a doc comment usually does not.
 
@@ -1177,7 +1177,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 48. docs(settle): add a runnable example for AnchorStatus
 
-`complexity: low` · 245 points · area `settle` · `good first issue`
+`complexity: low` · 100 points · area `settle` · `good first issue`
 
 **What's wrong.** `AnchorStatus` is exported from `internal/settle` at internal/settle/status.go:40 (`type AnchorStatus string`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It is an exported type with no example, so nothing in the package documentation shows which fields a caller is expected to set versus which the package fills in. That is exactly the question an example answers and a doc comment usually does not.
 
@@ -1202,7 +1202,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 49. docs(settle): add a runnable example for Calculator
 
-`complexity: low` · 245 points · area `settle` · `good first issue`
+`complexity: low` · 100 points · area `settle` · `good first issue`
 
 **What's wrong.** `Calculator` is exported from `internal/settle` at internal/settle/exposure.go:62 (`type Calculator struct`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It is an exported type with no example, so nothing in the package documentation shows which fields a caller is expected to set versus which the package fills in. That is exactly the question an example answers and a doc comment usually does not.
 
@@ -1227,7 +1227,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 50. docs(settle): add a runnable example for ChannelFactory
 
-`complexity: low` · 245 points · area `settle` · `good first issue`
+`complexity: low` · 100 points · area `settle` · `good first issue`
 
 **What's wrong.** `ChannelFactory` is exported from `internal/settle` at internal/settle/daemon.go:38 (`type ChannelFactory func(address string) LiveChannel`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It is an exported type with no example, so nothing in the package documentation shows which fields a caller is expected to set versus which the package fills in. That is exactly the question an example answers and a doc comment usually does not.
 
@@ -1252,7 +1252,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 51. docs(settle): add a runnable example for ChannelSettler
 
-`complexity: low` · 245 points · area `settle` · `good first issue`
+`complexity: low` · 100 points · area `settle` · `good first issue`
 
 **What's wrong.** `ChannelSettler` is exported from `internal/settle` at internal/settle/submit.go:40 (`type ChannelSettler interface`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It is an exported type with no example, so nothing in the package documentation shows which fields a caller is expected to set versus which the package fills in. That is exactly the question an example answers and a doc comment usually does not.
 
@@ -1277,7 +1277,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 52. docs(settle): add a runnable example for ChannelState
 
-`complexity: low` · 245 points · area `settle` · `good first issue`
+`complexity: low` · 100 points · area `settle` · `good first issue`
 
 **What's wrong.** `ChannelState` is exported from `internal/settle` at internal/settle/policy.go:43 (`type ChannelState struct`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It is an exported type with no example, so nothing in the package documentation shows which fields a caller is expected to set versus which the package fills in. That is exactly the question an example answers and a doc comment usually does not.
 
@@ -1302,7 +1302,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 53. docs(settle): add a runnable example for ChannelStatus
 
-`complexity: low` · 245 points · area `settle` · `good first issue`
+`complexity: low` · 100 points · area `settle` · `good first issue`
 
 **What's wrong.** `ChannelStatus` is exported from `internal/settle` at internal/settle/status.go:6 (`type ChannelStatus string`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It is an exported type with no example, so nothing in the package documentation shows which fields a caller is expected to set versus which the package fills in. That is exactly the question an example answers and a doc comment usually does not.
 
@@ -1327,7 +1327,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 54. docs(settle): add a runnable example for ChannelWithdrawnReader
 
-`complexity: low` · 245 points · area `settle` · `good first issue`
+`complexity: low` · 100 points · area `settle` · `good first issue`
 
 **What's wrong.** `ChannelWithdrawnReader` is exported from `internal/settle` at internal/settle/submit.go:47 (`type ChannelWithdrawnReader interface`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It is an exported type with no example, so nothing in the package documentation shows which fields a caller is expected to set versus which the package fills in. That is exactly the question an example answers and a doc comment usually does not.
 
@@ -1352,7 +1352,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 55. docs(settle): add a runnable example for Daemon
 
-`complexity: low` · 245 points · area `settle` · `good first issue`
+`complexity: low` · 100 points · area `settle` · `good first issue`
 
 **What's wrong.** `Daemon` is exported from `internal/settle` at internal/settle/daemon.go:60 (`type Daemon struct`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It is an exported type with no example, so nothing in the package documentation shows which fields a caller is expected to set versus which the package fills in. That is exactly the question an example answers and a doc comment usually does not.
 
@@ -1377,7 +1377,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 56. docs(settle): add a runnable example for Decision
 
-`complexity: low` · 245 points · area `settle` · `good first issue`
+`complexity: low` · 100 points · area `settle` · `good first issue`
 
 **What's wrong.** `Decision` is exported from `internal/settle` at internal/settle/policy.go:51 (`type Decision struct`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It is an exported type with no example, so nothing in the package documentation shows which fields a caller is expected to set versus which the package fills in. That is exactly the question an example answers and a doc comment usually does not.
 
@@ -1402,7 +1402,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 57. docs(settle): add a runnable example for Exposure
 
-`complexity: low` · 245 points · area `settle` · `good first issue`
+`complexity: low` · 100 points · area `settle` · `good first issue`
 
 **What's wrong.** `Exposure` is exported from `internal/settle` at internal/settle/exposure.go:30 (`type Exposure struct`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It is an exported type with no example, so nothing in the package documentation shows which fields a caller is expected to set versus which the package fills in. That is exactly the question an example answers and a doc comment usually does not.
 
@@ -1427,7 +1427,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 58. docs(settle): add a runnable example for LedgerSource
 
-`complexity: low` · 245 points · area `settle` · `good first issue`
+`complexity: low` · 100 points · area `settle` · `good first issue`
 
 **What's wrong.** `LedgerSource` is exported from `internal/settle` at internal/settle/daemon.go:20 (`type LedgerSource interface`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It is an exported type with no example, so nothing in the package documentation shows which fields a caller is expected to set versus which the package fills in. That is exactly the question an example answers and a doc comment usually does not.
 
@@ -1452,7 +1452,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 59. docs(settle): add a runnable example for LiveChannel
 
-`complexity: low` · 245 points · area `settle` · `good first issue`
+`complexity: low` · 100 points · area `settle` · `good first issue`
 
 **What's wrong.** `LiveChannel` is exported from `internal/settle` at internal/settle/daemon.go:28 (`type LiveChannel interface`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It is an exported type with no example, so nothing in the package documentation shows which fields a caller is expected to set versus which the package fills in. That is exactly the question an example answers and a doc comment usually does not.
 
@@ -1477,7 +1477,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 60. docs(settle): add a runnable example for Metrics
 
-`complexity: low` · 245 points · area `settle` · `good first issue`
+`complexity: low` · 100 points · area `settle` · `good first issue`
 
 **What's wrong.** `Metrics` is exported from `internal/settle` at internal/settle/metrics.go:33 (`type Metrics struct`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It is an exported type with no example, so nothing in the package documentation shows which fields a caller is expected to set versus which the package fills in. That is exactly the question an example answers and a doc comment usually does not.
 
@@ -1502,7 +1502,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 61. docs(settle): add a runnable example for PeriodStatus
 
-`complexity: low` · 245 points · area `settle` · `good first issue`
+`complexity: low` · 100 points · area `settle` · `good first issue`
 
 **What's wrong.** `PeriodStatus` is exported from `internal/settle` at internal/settle/status.go:29 (`type PeriodStatus string`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It is an exported type with no example, so nothing in the package documentation shows which fields a caller is expected to set versus which the package fills in. That is exactly the question an example answers and a doc comment usually does not.
 
@@ -1527,7 +1527,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 62. docs(settle): add a runnable example for Policy
 
-`complexity: low` · 245 points · area `settle` · `good first issue`
+`complexity: low` · 100 points · area `settle` · `good first issue`
 
 **What's wrong.** `Policy` is exported from `internal/settle` at internal/settle/policy.go:33 (`type Policy struct`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It is an exported type with no example, so nothing in the package documentation shows which fields a caller is expected to set versus which the package fills in. That is exactly the question an example answers and a doc comment usually does not.
 
@@ -1552,7 +1552,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 63. docs(settle): add a runnable example for RetryOptions
 
-`complexity: low` · 245 points · area `settle` · `good first issue`
+`complexity: low` · 100 points · area `settle` · `good first issue`
 
 **What's wrong.** `RetryOptions` is exported from `internal/settle` at internal/settle/retry.go:44 (`type RetryOptions struct`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It is an exported type with no example, so nothing in the package documentation shows which fields a caller is expected to set versus which the package fills in. That is exactly the question an example answers and a doc comment usually does not.
 
@@ -1577,7 +1577,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 64. docs(settle): add a runnable example for SettlementStatus
 
-`complexity: low` · 245 points · area `settle` · `good first issue`
+`complexity: low` · 100 points · area `settle` · `good first issue`
 
 **What's wrong.** `SettlementStatus` is exported from `internal/settle` at internal/settle/status.go:18 (`type SettlementStatus string`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It is an exported type with no example, so nothing in the package documentation shows which fields a caller is expected to set versus which the package fills in. That is exactly the question an example answers and a doc comment usually does not.
 
@@ -1602,7 +1602,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 65. docs(settle): add a runnable example for Submitter
 
-`complexity: low` · 245 points · area `settle` · `good first issue`
+`complexity: low` · 100 points · area `settle` · `good first issue`
 
 **What's wrong.** `Submitter` is exported from `internal/settle` at internal/settle/submit.go:65 (`type Submitter struct`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It is an exported type with no example, so nothing in the package documentation shows which fields a caller is expected to set versus which the package fills in. That is exactly the question an example answers and a doc comment usually does not.
 
@@ -1627,7 +1627,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 66. docs(settle): add a runnable example for Trigger
 
-`complexity: low` · 245 points · area `settle` · `good first issue`
+`complexity: low` · 100 points · area `settle` · `good first issue`
 
 **What's wrong.** `Trigger` is exported from `internal/settle` at internal/settle/policy.go:10 (`type Trigger string`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It is an exported type with no example, so nothing in the package documentation shows which fields a caller is expected to set versus which the package fills in. That is exactly the question an example answers and a doc comment usually does not.
 
@@ -1652,7 +1652,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 67. docs(stellar): add a runnable example for Channel
 
-`complexity: low` · 245 points · area `stellar` · `good first issue`
+`complexity: low` · 100 points · area `stellar` · `good first issue`
 
 **What's wrong.** `Channel` is exported from `internal/stellar` at internal/stellar/channel.go:48 (`type Channel struct`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It is an exported type with no example, so nothing in the package documentation shows which fields a caller is expected to set versus which the package fills in. That is exactly the question an example answers and a doc comment usually does not.
 
@@ -1677,7 +1677,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 68. docs(stellar): add a runnable example for ChannelCloseEvent
 
-`complexity: low` · 245 points · area `stellar` · `good first issue`
+`complexity: low` · 100 points · area `stellar` · `good first issue`
 
 **What's wrong.** `ChannelCloseEvent` is exported from `internal/stellar` at internal/stellar/events.go:333 (`type ChannelCloseEvent struct`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It is an exported type with no example, so nothing in the package documentation shows which fields a caller is expected to set versus which the package fills in. That is exactly the question an example answers and a doc comment usually does not.
 
@@ -1702,7 +1702,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 69. docs(stellar): add a runnable example for ChannelOpenEvent
 
-`complexity: low` · 245 points · area `stellar` · `good first issue`
+`complexity: low` · 100 points · area `stellar` · `good first issue`
 
 **What's wrong.** `ChannelOpenEvent` is exported from `internal/stellar` at internal/stellar/events.go:280 (`type ChannelOpenEvent struct`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It is an exported type with no example, so nothing in the package documentation shows which fields a caller is expected to set versus which the package fills in. That is exactly the question an example answers and a doc comment usually does not.
 
@@ -1727,7 +1727,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 70. docs(stellar): add a runnable example for ChannelRefundEvent
 
-`complexity: low` · 245 points · area `stellar` · `good first issue`
+`complexity: low` · 100 points · area `stellar` · `good first issue`
 
 **What's wrong.** `ChannelRefundEvent` is exported from `internal/stellar` at internal/stellar/events.go:394 (`type ChannelRefundEvent struct`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It is an exported type with no example, so nothing in the package documentation shows which fields a caller is expected to set versus which the package fills in. That is exactly the question an example answers and a doc comment usually does not.
 
@@ -1752,7 +1752,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 71. docs(stellar): add a runnable example for ChannelWithdrawEvent
 
-`complexity: low` · 245 points · area `stellar` · `good first issue`
+`complexity: low` · 100 points · area `stellar` · `good first issue`
 
 **What's wrong.** `ChannelWithdrawEvent` is exported from `internal/stellar` at internal/stellar/events.go:355 (`type ChannelWithdrawEvent struct`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It is an exported type with no example, so nothing in the package documentation shows which fields a caller is expected to set versus which the package fills in. That is exactly the question an example answers and a doc comment usually does not.
 
@@ -1777,7 +1777,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 72. docs(stellar): add a runnable example for Client
 
-`complexity: low` · 245 points · area `stellar` · `good first issue`
+`complexity: low` · 100 points · area `stellar` · `good first issue`
 
 **What's wrong.** `Client` is exported from `internal/stellar` at internal/stellar/rpc.go:28 (`type Client struct`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It is an exported type with no example, so nothing in the package documentation shows which fields a caller is expected to set versus which the package fills in. That is exactly the question an example answers and a doc comment usually does not.
 
@@ -1802,7 +1802,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 73. docs(stellar): add a runnable example for Dispute
 
-`complexity: low` · 245 points · area `stellar` · `good first issue`
+`complexity: low` · 100 points · area `stellar` · `good first issue`
 
 **What's wrong.** `Dispute` is exported from `internal/stellar` at internal/stellar/registry.go:59 (`type Dispute struct`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It is an exported type with no example, so nothing in the package documentation shows which fields a caller is expected to set versus which the package fills in. That is exactly the question an example answers and a doc comment usually does not.
 
@@ -1827,7 +1827,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 74. docs(stellar): add a runnable example for ErrSimulationFailed
 
-`complexity: low` · 245 points · area `stellar` · `good first issue`
+`complexity: low` · 100 points · area `stellar` · `good first issue`
 
 **What's wrong.** `ErrSimulationFailed` is exported from `internal/stellar` at internal/stellar/invoke.go:33 (`type ErrSimulationFailed struct{ Message string }`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It is an exported type with no example, so nothing in the package documentation shows which fields a caller is expected to set versus which the package fills in. That is exactly the question an example answers and a doc comment usually does not.
 
@@ -1852,7 +1852,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 75. docs(stellar): add a runnable example for ErrTransactionFailed
 
-`complexity: low` · 245 points · area `stellar` · `good first issue`
+`complexity: low` · 100 points · area `stellar` · `good first issue`
 
 **What's wrong.** `ErrTransactionFailed` is exported from `internal/stellar` at internal/stellar/invoke.go:41 (`type ErrTransactionFailed struct`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It is an exported type with no example, so nothing in the package documentation shows which fields a caller is expected to set versus which the package fills in. That is exactly the question an example answers and a doc comment usually does not.
 
@@ -1877,7 +1877,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 76. docs(stellar): add a runnable example for ErrWrongScValType
 
-`complexity: low` · 245 points · area `stellar` · `good first issue`
+`complexity: low` · 100 points · area `stellar` · `good first issue`
 
 **What's wrong.** `ErrWrongScValType` is exported from `internal/stellar` at internal/stellar/xdr.go:20 (`type ErrWrongScValType struct`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It is an exported type with no example, so nothing in the package documentation shows which fields a caller is expected to set versus which the package fills in. That is exactly the question an example answers and a doc comment usually does not.
 
@@ -1902,7 +1902,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 77. docs(stellar): add a runnable example for EventFilter
 
-`complexity: low` · 245 points · area `stellar` · `good first issue`
+`complexity: low` · 100 points · area `stellar` · `good first issue`
 
 **What's wrong.** `EventFilter` is exported from `internal/stellar` at internal/stellar/rpc.go:140 (`type EventFilter struct`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It is an exported type with no example, so nothing in the package documentation shows which fields a caller is expected to set versus which the package fills in. That is exactly the question an example answers and a doc comment usually does not.
 
@@ -1927,7 +1927,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 78. docs(stellar): add a runnable example for EventInfo
 
-`complexity: low` · 245 points · area `stellar` · `good first issue`
+`complexity: low` · 100 points · area `stellar` · `good first issue`
 
 **What's wrong.** `EventInfo` is exported from `internal/stellar` at internal/stellar/rpc.go:166 (`type EventInfo struct`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It is an exported type with no example, so nothing in the package documentation shows which fields a caller is expected to set versus which the package fills in. That is exactly the question an example answers and a doc comment usually does not.
 
@@ -1952,7 +1952,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 79. docs(stellar): add a runnable example for EventsPagination
 
-`complexity: low` · 245 points · area `stellar` · `good first issue`
+`complexity: low` · 100 points · area `stellar` · `good first issue`
 
 **What's wrong.** `EventsPagination` is exported from `internal/stellar` at internal/stellar/rpc.go:151 (`type EventsPagination struct`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It is an exported type with no example, so nothing in the package documentation shows which fields a caller is expected to set versus which the package fills in. That is exactly the question an example answers and a doc comment usually does not.
 
@@ -1977,7 +1977,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 80. docs(stellar): add a runnable example for GetEventsParams
 
-`complexity: low` · 245 points · area `stellar` · `good first issue`
+`complexity: low` · 100 points · area `stellar` · `good first issue`
 
 **What's wrong.** `GetEventsParams` is exported from `internal/stellar` at internal/stellar/rpc.go:157 (`type GetEventsParams struct`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It is an exported type with no example, so nothing in the package documentation shows which fields a caller is expected to set versus which the package fills in. That is exactly the question an example answers and a doc comment usually does not.
 
@@ -2002,7 +2002,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 81. docs(stellar): add a runnable example for GetEventsResult
 
-`complexity: low` · 245 points · area `stellar` · `good first issue`
+`complexity: low` · 100 points · area `stellar` · `good first issue`
 
 **What's wrong.** `GetEventsResult` is exported from `internal/stellar` at internal/stellar/rpc.go:181 (`type GetEventsResult struct`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It is an exported type with no example, so nothing in the package documentation shows which fields a caller is expected to set versus which the package fills in. That is exactly the question an example answers and a doc comment usually does not.
 
@@ -2027,7 +2027,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 82. docs(stellar): add a runnable example for GetLatestLedgerResult
 
-`complexity: low` · 245 points · area `stellar` · `good first issue`
+`complexity: low` · 100 points · area `stellar` · `good first issue`
 
 **What's wrong.** `GetLatestLedgerResult` is exported from `internal/stellar` at internal/stellar/rpc.go:119 (`type GetLatestLedgerResult struct`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It is an exported type with no example, so nothing in the package documentation shows which fields a caller is expected to set versus which the package fills in. That is exactly the question an example answers and a doc comment usually does not.
 
@@ -2052,7 +2052,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 83. docs(stellar): add a runnable example for GetLedgerEntriesResult
 
-`complexity: low` · 245 points · area `stellar` · `good first issue`
+`complexity: low` · 100 points · area `stellar` · `good first issue`
 
 **What's wrong.** `GetLedgerEntriesResult` is exported from `internal/stellar` at internal/stellar/rpc.go:209 (`type GetLedgerEntriesResult struct`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It is an exported type with no example, so nothing in the package documentation shows which fields a caller is expected to set versus which the package fills in. That is exactly the question an example answers and a doc comment usually does not.
 
@@ -2077,7 +2077,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 84. docs(stellar): add a runnable example for GetTransactionResult
 
-`complexity: low` · 245 points · area `stellar` · `good first issue`
+`complexity: low` · 100 points · area `stellar` · `good first issue`
 
 **What's wrong.** `GetTransactionResult` is exported from `internal/stellar` at internal/stellar/rpc.go:350 (`type GetTransactionResult struct`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It is an exported type with no example, so nothing in the package documentation shows which fields a caller is expected to set versus which the package fills in. That is exactly the question an example answers and a doc comment usually does not.
 
@@ -2102,7 +2102,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 85. docs(stellar): add a runnable example for LedgerEntryChange
 
-`complexity: low` · 245 points · area `stellar` · `good first issue`
+`complexity: low` · 100 points · area `stellar` · `good first issue`
 
 **What's wrong.** `LedgerEntryChange` is exported from `internal/stellar` at internal/stellar/rpc.go:257 (`type LedgerEntryChange struct`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It is an exported type with no example, so nothing in the package documentation shows which fields a caller is expected to set versus which the package fills in. That is exactly the question an example answers and a doc comment usually does not.
 
@@ -2127,7 +2127,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 86. docs(stellar): add a runnable example for LedgerEntryResult
 
-`complexity: low` · 245 points · area `stellar` · `good first issue`
+`complexity: low` · 100 points · area `stellar` · `good first issue`
 
 **What's wrong.** `LedgerEntryResult` is exported from `internal/stellar` at internal/stellar/rpc.go:200 (`type LedgerEntryResult struct`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It is an exported type with no example, so nothing in the package documentation shows which fields a caller is expected to set versus which the package fills in. That is exactly the question an example answers and a doc comment usually does not.
 
@@ -2152,7 +2152,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 87. docs(stellar): add a runnable example for PriceBook
 
-`complexity: low` · 245 points · area `stellar` · `good first issue`
+`complexity: low` · 100 points · area `stellar` · `good first issue`
 
 **What's wrong.** `PriceBook` is exported from `internal/stellar` at internal/stellar/pricebook.go:42 (`type PriceBook struct`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It is an exported type with no example, so nothing in the package documentation shows which fields a caller is expected to set versus which the package fills in. That is exactly the question an example answers and a doc comment usually does not.
 
@@ -2177,7 +2177,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 88. docs(stellar): add a runnable example for PriceBookPublishEvent
 
-`complexity: low` · 245 points · area `stellar` · `good first issue`
+`complexity: low` · 100 points · area `stellar` · `good first issue`
 
 **What's wrong.** `PriceBookPublishEvent` is exported from `internal/stellar` at internal/stellar/events.go:93 (`type PriceBookPublishEvent struct`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It is an exported type with no example, so nothing in the package documentation shows which fields a caller is expected to set versus which the package fills in. That is exactly the question an example answers and a doc comment usually does not.
 
@@ -2202,7 +2202,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 89. docs(stellar): add a runnable example for PriceBookVersion
 
-`complexity: low` · 245 points · area `stellar` · `good first issue`
+`complexity: low` · 100 points · area `stellar` · `good first issue`
 
 **What's wrong.** `PriceBookVersion` is exported from `internal/stellar` at internal/stellar/pricebook.go:23 (`type PriceBookVersion struct`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It is an exported type with no example, so nothing in the package documentation shows which fields a caller is expected to set versus which the package fills in. That is exactly the question an example answers and a doc comment usually does not.
 
@@ -2227,7 +2227,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 90. docs(stellar): add a runnable example for Protocol
 
-`complexity: low` · 245 points · area `stellar` · `good first issue`
+`complexity: low` · 100 points · area `stellar` · `good first issue`
 
 **What's wrong.** `Protocol` is exported from `internal/stellar` at internal/stellar/registry.go:17 (`type Protocol string`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It is an exported type with no example, so nothing in the package documentation shows which fields a caller is expected to set versus which the package fills in. That is exactly the question an example answers and a doc comment usually does not.
 
@@ -2252,7 +2252,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 91. docs(stellar): add a runnable example for RPCError
 
-`complexity: low` · 245 points · area `stellar` · `good first issue`
+`complexity: low` · 100 points · area `stellar` · `good first issue`
 
 **What's wrong.** `RPCError` is exported from `internal/stellar` at internal/stellar/rpc.go:66 (`type RPCError struct`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It is an exported type with no example, so nothing in the package documentation shows which fields a caller is expected to set versus which the package fills in. That is exactly the question an example answers and a doc comment usually does not.
 
@@ -2277,7 +2277,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 92. docs(stellar): add a runnable example for RestorePreamble
 
-`complexity: low` · 245 points · area `stellar` · `good first issue`
+`complexity: low` · 100 points · area `stellar` · `good first issue`
 
 **What's wrong.** `RestorePreamble` is exported from `internal/stellar` at internal/stellar/rpc.go:251 (`type RestorePreamble struct`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It is an exported type with no example, so nothing in the package documentation shows which fields a caller is expected to set versus which the package fills in. That is exactly the question an example answers and a doc comment usually does not.
 
@@ -2302,7 +2302,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 93. docs(stellar): add a runnable example for SendTransactionResult
 
-`complexity: low` · 245 points · area `stellar` · `good first issue`
+`complexity: low` · 100 points · area `stellar` · `good first issue`
 
 **What's wrong.** `SendTransactionResult` is exported from `internal/stellar` at internal/stellar/rpc.go:309 (`type SendTransactionResult struct`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It is an exported type with no example, so nothing in the package documentation shows which fields a caller is expected to set versus which the package fills in. That is exactly the question an example answers and a doc comment usually does not.
 
@@ -2327,7 +2327,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 94. docs(stellar): add a runnable example for SimulateCost
 
-`complexity: low` · 245 points · area `stellar` · `good first issue`
+`complexity: low` · 100 points · area `stellar` · `good first issue`
 
 **What's wrong.** `SimulateCost` is exported from `internal/stellar` at internal/stellar/rpc.go:265 (`type SimulateCost struct`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It is an exported type with no example, so nothing in the package documentation shows which fields a caller is expected to set versus which the package fills in. That is exactly the question an example answers and a doc comment usually does not.
 
@@ -2352,7 +2352,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 95. docs(stellar): add a runnable example for SimulateHostFunctionResult
 
-`complexity: low` · 245 points · area `stellar` · `good first issue`
+`complexity: low` · 100 points · area `stellar` · `good first issue`
 
 **What's wrong.** `SimulateHostFunctionResult` is exported from `internal/stellar` at internal/stellar/rpc.go:243 (`type SimulateHostFunctionResult struct`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It is an exported type with no example, so nothing in the package documentation shows which fields a caller is expected to set versus which the package fills in. That is exactly the question an example answers and a doc comment usually does not.
 
@@ -2377,7 +2377,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 96. docs(stellar): add a runnable example for SimulateResourceConfig
 
-`complexity: low` · 245 points · area `stellar` · `good first issue`
+`complexity: low` · 100 points · area `stellar` · `good first issue`
 
 **What's wrong.** `SimulateResourceConfig` is exported from `internal/stellar` at internal/stellar/rpc.go:228 (`type SimulateResourceConfig struct`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It is an exported type with no example, so nothing in the package documentation shows which fields a caller is expected to set versus which the package fills in. That is exactly the question an example answers and a doc comment usually does not.
 
@@ -2402,7 +2402,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 97. docs(stellar): add a runnable example for SimulateTransactionParams
 
-`complexity: low` · 245 points · area `stellar` · `good first issue`
+`complexity: low` · 100 points · area `stellar` · `good first issue`
 
 **What's wrong.** `SimulateTransactionParams` is exported from `internal/stellar` at internal/stellar/rpc.go:235 (`type SimulateTransactionParams struct`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It is an exported type with no example, so nothing in the package documentation shows which fields a caller is expected to set versus which the package fills in. That is exactly the question an example answers and a doc comment usually does not.
 
@@ -2427,7 +2427,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 98. docs(stellar): add a runnable example for SimulateTransactionResult
 
-`complexity: low` · 245 points · area `stellar` · `good first issue`
+`complexity: low` · 100 points · area `stellar` · `good first issue`
 
 **What's wrong.** `SimulateTransactionResult` is exported from `internal/stellar` at internal/stellar/rpc.go:276 (`type SimulateTransactionResult struct`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It is an exported type with no example, so nothing in the package documentation shows which fields a caller is expected to set versus which the package fills in. That is exactly the question an example answers and a doc comment usually does not.
 
@@ -2452,7 +2452,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 99. docs(stellar): add a runnable example for Statement
 
-`complexity: low` · 245 points · area `stellar` · `good first issue`
+`complexity: low` · 100 points · area `stellar` · `good first issue`
 
 **What's wrong.** `Statement` is exported from `internal/stellar` at internal/stellar/registry.go:40 (`type Statement struct`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It is an exported type with no example, so nothing in the package documentation shows which fields a caller is expected to set versus which the package fills in. That is exactly the question an example answers and a doc comment usually does not.
 
@@ -2477,7 +2477,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 100. docs(stellar): add a runnable example for StatementAnchorEvent
 
-`complexity: low` · 245 points · area `stellar` · `good first issue`
+`complexity: low` · 100 points · area `stellar` · `good first issue`
 
 **What's wrong.** `StatementAnchorEvent` is exported from `internal/stellar` at internal/stellar/events.go:134 (`type StatementAnchorEvent struct`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It is an exported type with no example, so nothing in the package documentation shows which fields a caller is expected to set versus which the package fills in. That is exactly the question an example answers and a doc comment usually does not.
 
@@ -2502,7 +2502,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 101. docs(stellar): add a runnable example for StatementDisputeEvent
 
-`complexity: low` · 245 points · area `stellar` · `good first issue`
+`complexity: low` · 100 points · area `stellar` · `good first issue`
 
 **What's wrong.** `StatementDisputeEvent` is exported from `internal/stellar` at internal/stellar/events.go:192 (`type StatementDisputeEvent struct`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It is an exported type with no example, so nothing in the package documentation shows which fields a caller is expected to set versus which the package fills in. That is exactly the question an example answers and a doc comment usually does not.
 
@@ -2527,7 +2527,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 102. docs(stellar): add a runnable example for StatementRegistry
 
-`complexity: low` · 245 points · area `stellar` · `good first issue`
+`complexity: low` · 100 points · area `stellar` · `good first issue`
 
 **What's wrong.** `StatementRegistry` is exported from `internal/stellar` at internal/stellar/registry.go:77 (`type StatementRegistry struct`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It is an exported type with no example, so nothing in the package documentation shows which fields a caller is expected to set versus which the package fills in. That is exactly the question an example answers and a doc comment usually does not.
 
@@ -2552,7 +2552,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 103. docs(stellar): add a runnable example for StatementResolveEvent
 
-`complexity: low` · 245 points · area `stellar` · `good first issue`
+`complexity: low` · 100 points · area `stellar` · `good first issue`
 
 **What's wrong.** `StatementResolveEvent` is exported from `internal/stellar` at internal/stellar/events.go:233 (`type StatementResolveEvent struct`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It is an exported type with no example, so nothing in the package documentation shows which fields a caller is expected to set versus which the package fills in. That is exactly the question an example answers and a doc comment usually does not.
 
@@ -2577,7 +2577,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 104. docs(stellar): add a runnable example for Status
 
-`complexity: low` · 245 points · area `stellar` · `good first issue`
+`complexity: low` · 100 points · area `stellar` · `good first issue`
 
 **What's wrong.** `Status` is exported from `internal/stellar` at internal/stellar/registry.go:29 (`type Status string`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It is an exported type with no example, so nothing in the package documentation shows which fields a caller is expected to set versus which the package fills in. That is exactly the question an example answers and a doc comment usually does not.
 
@@ -2602,7 +2602,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 105. docs(stellar): add a runnable example for TransactionEvents
 
-`complexity: low` · 245 points · area `stellar` · `good first issue`
+`complexity: low` · 100 points · area `stellar` · `good first issue`
 
 **What's wrong.** `TransactionEvents` is exported from `internal/stellar` at internal/stellar/rpc.go:340 (`type TransactionEvents struct`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It is an exported type with no example, so nothing in the package documentation shows which fields a caller is expected to set versus which the package fills in. That is exactly the question an example answers and a doc comment usually does not.
 
@@ -2627,7 +2627,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 106. docs(store): add a runnable example for Migration
 
-`complexity: low` · 245 points · area `store` · `good first issue`
+`complexity: low` · 100 points · area `store` · `good first issue`
 
 **What's wrong.** `Migration` is exported from `internal/store` at internal/store/migrate.go:23 (`type Migration struct`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It is an exported type with no example, so nothing in the package documentation shows which fields a caller is expected to set versus which the package fills in. That is exactly the question an example answers and a doc comment usually does not.
 
@@ -2652,7 +2652,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 107. docs(store): add a runnable example for RequestStore
 
-`complexity: low` · 245 points · area `store` · `good first issue`
+`complexity: low` · 100 points · area `store` · `good first issue`
 
 **What's wrong.** `RequestStore` is exported from `internal/store` at internal/store/requests.go:18 (`type RequestStore struct`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It is an exported type with no example, so nothing in the package documentation shows which fields a caller is expected to set versus which the package fills in. That is exactly the question an example answers and a doc comment usually does not.
 
@@ -2677,7 +2677,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 108. docs(anchor): add a runnable example for Driver.AnchorDue
 
-`complexity: low` · 245 points · area `anchor` · `good first issue`
+`complexity: low` · 100 points · area `anchor` · `good first issue`
 
 **What's wrong.** `Driver.AnchorDue` is exported from `internal/anchor` at internal/anchor/anchor.go:166 (`func (d *Driver) AnchorDue(ctx context.Context) (int, error)`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It takes a `context.Context` and performs I/O, so a runnable example would need a live Postgres or Soroban endpoint. A compile-only example still documents the call shape and still breaks the build if the signature changes, which is the part worth protecting.
 
@@ -2703,7 +2703,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 109. docs(anchor): add a runnable example for Driver.ReconcileUnresolved
 
-`complexity: low` · 245 points · area `anchor` · `good first issue`
+`complexity: low` · 100 points · area `anchor` · `good first issue`
 
 **What's wrong.** `Driver.ReconcileUnresolved` is exported from `internal/anchor` at internal/anchor/anchor.go:133 (`func (d *Driver) ReconcileUnresolved(ctx context.Context) (int, error)`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It takes a `context.Context` and performs I/O, so a runnable example would need a live Postgres or Soroban endpoint. A compile-only example still documents the call shape and still breaks the build if the signature changes, which is the part worth protecting.
 
@@ -2729,7 +2729,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 110. docs(anchor): add a runnable example for Driver.Run
 
-`complexity: low` · 245 points · area `anchor` · `good first issue`
+`complexity: low` · 100 points · area `anchor` · `good first issue`
 
 **What's wrong.** `Driver.Run` is exported from `internal/anchor` at internal/anchor/anchor.go:215 (`func (d *Driver) Run(ctx context.Context, interval time.Duration)`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It takes a `context.Context` and performs I/O, so a runnable example would need a live Postgres or Soroban endpoint. A compile-only example still documents the call shape and still breaks the build if the signature changes, which is the part worth protecting.
 
@@ -2755,7 +2755,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 111. docs(custody): add a runnable example for Store.Submit
 
-`complexity: low` · 245 points · area `custody` · `good first issue`
+`complexity: low` · 100 points · area `custody` · `good first issue`
 
 **What's wrong.** `Store.Submit` is exported from `internal/custody` at internal/custody/store.go:121 (`func (s *Store) Submit(ctx context.Context, channel ChannelReader, sc SubmittedCommitment) (*Record, error)`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It takes a `context.Context` and performs I/O, so a runnable example would need a live Postgres or Soroban endpoint. A compile-only example still documents the call shape and still breaks the build if the signature changes, which is the part worth protecting.
 
@@ -2781,7 +2781,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 112. docs(custody): add a runnable example for VerifyCommitment
 
-`complexity: low` · 245 points · area `custody` · `good first issue`
+`complexity: low` · 100 points · area `custody` · `good first issue`
 
 **What's wrong.** `VerifyCommitment` is exported from `internal/custody` at internal/custody/verify.go:77 (`func VerifyCommitment(ctx context.Context, channel ChannelReader, trustedSignerKey ed25519.PublicKey, amount *big.Int, signature []byte) (bool, error)`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It takes a `context.Context` and performs I/O, so a runnable example would need a live Postgres or Soroban endpoint. A compile-only example still documents the call shape and still breaks the build if the signature changes, which is the part worth protecting.
 
@@ -2807,7 +2807,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 113. docs(httpapi): add a runnable example for RequestInfoFromContext
 
-`complexity: low` · 245 points · area `httpapi` · `good first issue`
+`complexity: low` · 100 points · area `httpapi` · `good first issue`
 
 **What's wrong.** `RequestInfoFromContext` is exported from `internal/httpapi` at internal/httpapi/metering.go:157 (`func RequestInfoFromContext(ctx context.Context) (RequestInfo, bool)`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It takes a `context.Context` and performs I/O, so a runnable example would need a live Postgres or Soroban endpoint. A compile-only example still documents the call shape and still breaks the build if the signature changes, which is the part worth protecting.
 
@@ -2833,7 +2833,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 114. docs(httpapi): add a runnable example for WithRequestInfo
 
-`complexity: low` · 245 points · area `httpapi` · `good first issue`
+`complexity: low` · 100 points · area `httpapi` · `good first issue`
 
 **What's wrong.** `WithRequestInfo` is exported from `internal/httpapi` at internal/httpapi/metering.go:151 (`func WithRequestInfo(ctx context.Context, info RequestInfo) context.Context`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It takes a `context.Context` and performs I/O, so a runnable example would need a live Postgres or Soroban endpoint. A compile-only example still documents the call shape and still breaks the build if the signature changes, which is the part worth protecting.
 
@@ -2859,7 +2859,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 115. docs(indexer): add a runnable example for Ingestor.Run
 
-`complexity: low` · 245 points · area `indexer` · `good first issue`
+`complexity: low` · 100 points · area `indexer` · `good first issue`
 
 **What's wrong.** `Ingestor.Run` is exported from `internal/indexer` at internal/indexer/ingest.go:423 (`func (ix *Ingestor) Run(ctx context.Context, interval time.Duration)`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It takes a `context.Context` and performs I/O, so a runnable example would need a live Postgres or Soroban endpoint. A compile-only example still documents the call shape and still breaks the build if the signature changes, which is the part worth protecting.
 
@@ -2885,7 +2885,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 116. docs(indexer): add a runnable example for Ingestor.Tick
 
-`complexity: low` · 245 points · area `indexer` · `good first issue`
+`complexity: low` · 100 points · area `indexer` · `good first issue`
 
 **What's wrong.** `Ingestor.Tick` is exported from `internal/indexer` at internal/indexer/ingest.go:333 (`func (ix *Ingestor) Tick(ctx context.Context) (int, error)`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It takes a `context.Context` and performs I/O, so a runnable example would need a live Postgres or Soroban endpoint. A compile-only example still documents the call shape and still breaks the build if the signature changes, which is the part worth protecting.
 
@@ -2911,7 +2911,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 117. docs(indexer): add a runnable example for Reconciler.ReconcilePeriod
 
-`complexity: low` · 245 points · area `indexer` · `good first issue`
+`complexity: low` · 100 points · area `indexer` · `good first issue`
 
 **What's wrong.** `Reconciler.ReconcilePeriod` is exported from `internal/indexer` at internal/indexer/reconcile.go:81 (`func (r *Reconciler) ReconcilePeriod(ctx context.Context, periodID int64) (*Result, error)`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It takes a `context.Context` and performs I/O, so a runnable example would need a live Postgres or Soroban endpoint. A compile-only example still documents the call shape and still breaks the build if the signature changes, which is the part worth protecting.
 
@@ -2937,7 +2937,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 118. docs(meter): add a runnable example for Anchorer.BilledAmount
 
-`complexity: low` · 245 points · area `meter` · `good first issue`
+`complexity: low` · 100 points · area `meter` · `good first issue`
 
 **What's wrong.** `Anchorer.BilledAmount` is exported from `internal/meter` at internal/meter/anchor.go:336 (`func (a *Anchorer) BilledAmount(ctx context.Context, periodID int64) (*big.Int, error)`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It takes a `context.Context` and performs I/O, so a runnable example would need a live Postgres or Soroban endpoint. A compile-only example still documents the call shape and still breaks the build if the signature changes, which is the part worth protecting.
 
@@ -2963,7 +2963,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 119. docs(meter): add a runnable example for Anchorer.DueForAnchoring
 
-`complexity: low` · 245 points · area `meter` · `good first issue`
+`complexity: low` · 100 points · area `meter` · `good first issue`
 
 **What's wrong.** `Anchorer.DueForAnchoring` is exported from `internal/meter` at internal/meter/anchor.go:390 (`func (a *Anchorer) DueForAnchoring(ctx context.Context) ([]AnchorCandidate, error)`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It takes a `context.Context` and performs I/O, so a runnable example would need a live Postgres or Soroban endpoint. A compile-only example still documents the call shape and still breaks the build if the signature changes, which is the part worth protecting.
 
@@ -2989,7 +2989,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 120. docs(meter): add a runnable example for Anchorer.ReconcileAnchoring
 
-`complexity: low` · 245 points · area `meter` · `good first issue`
+`complexity: low` · 100 points · area `meter` · `good first issue`
 
 **What's wrong.** `Anchorer.ReconcileAnchoring` is exported from `internal/meter` at internal/meter/anchor.go:600 (`func (a *Anchorer) ReconcileAnchoring(ctx context.Context, periodID int64, statements StatementReader) (*ReconcileResult, error)`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It takes a `context.Context` and performs I/O, so a runnable example would need a live Postgres or Soroban endpoint. A compile-only example still documents the call shape and still breaks the build if the signature changes, which is the part worth protecting.
 
@@ -3015,7 +3015,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 121. docs(meter): add a runnable example for Anchorer.UnresolvedAttempts
 
-`complexity: low` · 245 points · area `meter` · `good first issue`
+`complexity: low` · 100 points · area `meter` · `good first issue`
 
 **What's wrong.** `Anchorer.UnresolvedAttempts` is exported from `internal/meter` at internal/meter/anchor.go:429 (`func (a *Anchorer) UnresolvedAttempts(ctx context.Context) ([]int64, error)`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It takes a `context.Context` and performs I/O, so a runnable example would need a live Postgres or Soroban endpoint. A compile-only example still documents the call shape and still breaks the build if the signature changes, which is the part worth protecting.
 
@@ -3041,7 +3041,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 122. docs(meter): add a runnable example for PeriodCloser.CloseDuePeriods
 
-`complexity: low` · 245 points · area `meter` · `good first issue`
+`complexity: low` · 100 points · area `meter` · `good first issue`
 
 **What's wrong.** `PeriodCloser.CloseDuePeriods` is exported from `internal/meter` at internal/meter/period.go:306 (`func (pc *PeriodCloser) CloseDuePeriods(ctx context.Context, catalogs CatalogSource, currentLedger uint32, maxAge time.Duration) ([]Period, error)`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It takes a `context.Context` and performs I/O, so a runnable example would need a live Postgres or Soroban endpoint. A compile-only example still documents the call shape and still breaks the build if the signature changes, which is the part worth protecting.
 
@@ -3067,7 +3067,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 123. docs(meter): add a runnable example for PeriodCloser.ClosePeriod
 
-`complexity: low` · 245 points · area `meter` · `good first issue`
+`complexity: low` · 100 points · area `meter` · `good first issue`
 
 **What's wrong.** `PeriodCloser.ClosePeriod` is exported from `internal/meter` at internal/meter/period.go:118 (`func (pc *PeriodCloser) ClosePeriod(ctx context.Context, periodID int64, endLedger uint32) error`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It takes a `context.Context` and performs I/O, so a runnable example would need a live Postgres or Soroban endpoint. A compile-only example still documents the call shape and still breaks the build if the signature changes, which is the part worth protecting.
 
@@ -3093,7 +3093,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 124. docs(meter): add a runnable example for PeriodCloser.EnsureOpenPeriod
 
-`complexity: low` · 245 points · area `meter` · `good first issue`
+`complexity: low` · 100 points · area `meter` · `good first issue`
 
 **What's wrong.** `PeriodCloser.EnsureOpenPeriod` is exported from `internal/meter` at internal/meter/period.go:146 (`func (pc *PeriodCloser) EnsureOpenPeriod(ctx context.Context, scope Scope, ledger uint32, catalog *Catalog) (*Period, error)`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It takes a `context.Context` and performs I/O, so a runnable example would need a live Postgres or Soroban endpoint. A compile-only example still documents the call shape and still breaks the build if the signature changes, which is the part worth protecting.
 
@@ -3119,7 +3119,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 125. docs(meter): add a runnable example for PeriodCloser.Run
 
-`complexity: low` · 245 points · area `meter` · `good first issue`
+`complexity: low` · 100 points · area `meter` · `good first issue`
 
 **What's wrong.** `PeriodCloser.Run` is exported from `internal/meter` at internal/meter/period.go:355 (`func (pc *PeriodCloser) Run(ctx context.Context, ledgers LedgerSource, catalogs CatalogSource, maxAge, interval time.Duration)`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It takes a `context.Context` and performs I/O, so a runnable example would need a live Postgres or Soroban endpoint. A compile-only example still documents the call shape and still breaks the build if the signature changes, which is the part worth protecting.
 
@@ -3145,7 +3145,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 126. docs(pricebook): add a runnable example for FetchFunc
 
-`complexity: low` · 245 points · area `pricebook` · `good first issue`
+`complexity: low` · 100 points · area `pricebook` · `good first issue`
 
 **What's wrong.** `FetchFunc` is exported from `internal/pricebook` at internal/pricebook/pricebook.go:97 (`type FetchFunc func(ctx context.Context, uri string) ([]byte, error)`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It takes a `context.Context` and performs I/O, so a runnable example would need a live Postgres or Soroban endpoint. A compile-only example still documents the call shape and still breaks the build if the signature changes, which is the part worth protecting.
 
@@ -3171,7 +3171,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 127. docs(pricebook): add a runnable example for HTTPFetcher.Fetch
 
-`complexity: low` · 245 points · area `pricebook` · `good first issue`
+`complexity: low` · 100 points · area `pricebook` · `good first issue`
 
 **What's wrong.** `HTTPFetcher.Fetch` is exported from `internal/pricebook` at internal/pricebook/fetch.go:44 (`func (f *HTTPFetcher) Fetch(ctx context.Context, uri string) ([]byte, error)`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It takes a `context.Context` and performs I/O, so a runnable example would need a live Postgres or Soroban endpoint. A compile-only example still documents the call shape and still breaks the build if the signature changes, which is the part worth protecting.
 
@@ -3197,7 +3197,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 128. docs(pricebook): add a runnable example for Source.CatalogFor
 
-`complexity: low` · 245 points · area `pricebook` · `good first issue`
+`complexity: low` · 100 points · area `pricebook` · `good first issue`
 
 **What's wrong.** `Source.CatalogFor` is exported from `internal/pricebook` at internal/pricebook/pricebook.go:212 (`func (s *Source) CatalogFor(ctx context.Context, operator string) (*meter.Catalog, error)`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It takes a `context.Context` and performs I/O, so a runnable example would need a live Postgres or Soroban endpoint. A compile-only example still documents the call shape and still breaks the build if the signature changes, which is the part worth protecting.
 
@@ -3223,7 +3223,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 129. docs(pricebook): add a runnable example for Source.Refresh
 
-`complexity: low` · 245 points · area `pricebook` · `good first issue`
+`complexity: low` · 100 points · area `pricebook` · `good first issue`
 
 **What's wrong.** `Source.Refresh` is exported from `internal/pricebook` at internal/pricebook/pricebook.go:229 (`func (s *Source) Refresh(ctx context.Context, operator string) (*meter.Catalog, error)`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It takes a `context.Context` and performs I/O, so a runnable example would need a live Postgres or Soroban endpoint. A compile-only example still documents the call shape and still breaks the build if the signature changes, which is the part worth protecting.
 
@@ -3249,7 +3249,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 130. docs(pricebook): add a runnable example for Source.Run
 
-`complexity: low` · 245 points · area `pricebook` · `good first issue`
+`complexity: low` · 100 points · area `pricebook` · `good first issue`
 
 **What's wrong.** `Source.Run` is exported from `internal/pricebook` at internal/pricebook/pricebook.go:239 (`func (s *Source) Run(ctx context.Context)`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It takes a `context.Context` and performs I/O, so a runnable example would need a live Postgres or Soroban endpoint. A compile-only example still documents the call shape and still breaks the build if the signature changes, which is the part worth protecting.
 
@@ -3275,7 +3275,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 131. docs(settle): add a runnable example for Calculator.Calculate
 
-`complexity: low` · 245 points · area `settle` · `good first issue`
+`complexity: low` · 100 points · area `settle` · `good first issue`
 
 **What's wrong.** `Calculator.Calculate` is exported from `internal/settle` at internal/settle/exposure.go:81 (`func (calc *Calculator) Calculate(ctx context.Context, channel string) (*Exposure, error)`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It takes a `context.Context` and performs I/O, so a runnable example would need a live Postgres or Soroban endpoint. A compile-only example still documents the call shape and still breaks the build if the signature changes, which is the part worth protecting.
 
@@ -3301,7 +3301,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 132. docs(settle): add a runnable example for Daemon.Run
 
-`complexity: low` · 245 points · area `settle` · `good first issue`
+`complexity: low` · 100 points · area `settle` · `good first issue`
 
 **What's wrong.** `Daemon.Run` is exported from `internal/settle` at internal/settle/daemon.go:184 (`func (d *Daemon) Run(ctx context.Context, interval time.Duration)`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It takes a `context.Context` and performs I/O, so a runnable example would need a live Postgres or Soroban endpoint. A compile-only example still documents the call shape and still breaks the build if the signature changes, which is the part worth protecting.
 
@@ -3327,7 +3327,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 133. docs(settle): add a runnable example for Daemon.Tick
 
-`complexity: low` · 245 points · area `settle` · `good first issue`
+`complexity: low` · 100 points · area `settle` · `good first issue`
 
 **What's wrong.** `Daemon.Tick` is exported from `internal/settle` at internal/settle/daemon.go:128 (`func (d *Daemon) Tick(ctx context.Context) (attempted int, underDeadlinePressure bool, err error)`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It takes a `context.Context` and performs I/O, so a runnable example would need a live Postgres or Soroban endpoint. A compile-only example still documents the call shape and still breaks the build if the signature changes, which is the part worth protecting.
 
@@ -3353,7 +3353,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 134. docs(settle): add a runnable example for SubmitWithRetry
 
-`complexity: low` · 245 points · area `settle` · `good first issue`
+`complexity: low` · 100 points · area `settle` · `good first issue`
 
 **What's wrong.** `SubmitWithRetry` is exported from `internal/settle` at internal/settle/retry.go:148 (`func SubmitWithRetry(ctx context.Context, s *Submitter, channel ChannelSettler, signer *keypair.Full, channelAddress string, amount *big.Int, opts RetryOptions) (*Record, error)`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It takes a `context.Context` and performs I/O, so a runnable example would need a live Postgres or Soroban endpoint. A compile-only example still documents the call shape and still breaks the build if the signature changes, which is the part worth protecting.
 
@@ -3379,7 +3379,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 135. docs(settle): add a runnable example for Submitter.ReconcileSubmitting
 
-`complexity: low` · 245 points · area `settle` · `good first issue`
+`complexity: low` · 100 points · area `settle` · `good first issue`
 
 **What's wrong.** `Submitter.ReconcileSubmitting` is exported from `internal/settle` at internal/settle/submit.go:264 (`func (s *Submitter) ReconcileSubmitting(ctx context.Context, channelAddress string, channel ChannelWithdrawnReader) ([]*Record, error)`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It takes a `context.Context` and performs I/O, so a runnable example would need a live Postgres or Soroban endpoint. A compile-only example still documents the call shape and still breaks the build if the signature changes, which is the part worth protecting.
 
@@ -3405,7 +3405,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 136. docs(settle): add a runnable example for Submitter.Submit
 
-`complexity: low` · 245 points · area `settle` · `good first issue`
+`complexity: low` · 100 points · area `settle` · `good first issue`
 
 **What's wrong.** `Submitter.Submit` is exported from `internal/settle` at internal/settle/submit.go:155 (`func (s *Submitter) Submit(ctx context.Context, channel ChannelSettler, signer *keypair.Full, channelAddress string, amount *big.Int) (*Record, error)`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It takes a `context.Context` and performs I/O, so a runnable example would need a live Postgres or Soroban endpoint. A compile-only example still documents the call shape and still breaks the build if the signature changes, which is the part worth protecting.
 
@@ -3431,7 +3431,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 137. docs(stellar): add a runnable example for Channel.Balance
 
-`complexity: low` · 245 points · area `stellar` · `good first issue`
+`complexity: low` · 100 points · area `stellar` · `good first issue`
 
 **What's wrong.** `Channel.Balance` is exported from `internal/stellar` at internal/stellar/channel.go:99 (`func (c *Channel) Balance(ctx context.Context) (*big.Int, error)`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It takes a `context.Context` and performs I/O, so a runnable example would need a live Postgres or Soroban endpoint. A compile-only example still documents the call shape and still breaks the build if the signature changes, which is the part worth protecting.
 
@@ -3457,7 +3457,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 138. docs(stellar): add a runnable example for Channel.Close
 
-`complexity: low` · 245 points · area `stellar` · `good first issue`
+`complexity: low` · 100 points · area `stellar` · `good first issue`
 
 **What's wrong.** `Channel.Close` is exported from `internal/stellar` at internal/stellar/channel.go:200 (`func (c *Channel) Close(ctx context.Context, signer *keypair.Full, amount *big.Int, sig [64]byte) (string, error)`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It takes a `context.Context` and performs I/O, so a runnable example would need a live Postgres or Soroban endpoint. A compile-only example still documents the call shape and still breaks the build if the signature changes, which is the part worth protecting.
 
@@ -3483,7 +3483,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 139. docs(stellar): add a runnable example for Channel.CloseStart
 
-`complexity: low` · 245 points · area `stellar` · `good first issue`
+`complexity: low` · 100 points · area `stellar` · `good first issue`
 
 **What's wrong.** `Channel.CloseStart` is exported from `internal/stellar` at internal/stellar/channel.go:216 (`func (c *Channel) CloseStart(ctx context.Context, signer *keypair.Full) (string, error)`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It takes a `context.Context` and performs I/O, so a runnable example would need a live Postgres or Soroban endpoint. A compile-only example still documents the call shape and still breaks the build if the signature changes, which is the part worth protecting.
 
@@ -3509,7 +3509,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 140. docs(stellar): add a runnable example for Channel.Deposited
 
-`complexity: low` · 245 points · area `stellar` · `good first issue`
+`complexity: low` · 100 points · area `stellar` · `good first issue`
 
 **What's wrong.** `Channel.Deposited` is exported from `internal/stellar` at internal/stellar/channel.go:94 (`func (c *Channel) Deposited(ctx context.Context) (*big.Int, error)`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It takes a `context.Context` and performs I/O, so a runnable example would need a live Postgres or Soroban endpoint. A compile-only example still documents the call shape and still breaks the build if the signature changes, which is the part worth protecting.
 
@@ -3535,7 +3535,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 141. docs(stellar): add a runnable example for Channel.From
 
-`complexity: low` · 245 points · area `stellar` · `good first issue`
+`complexity: low` · 100 points · area `stellar` · `good first issue`
 
 **What's wrong.** `Channel.From` is exported from `internal/stellar` at internal/stellar/channel.go:68 (`func (c *Channel) From(ctx context.Context) (string, error)`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It takes a `context.Context` and performs I/O, so a runnable example would need a live Postgres or Soroban endpoint. A compile-only example still documents the call shape and still breaks the build if the signature changes, which is the part worth protecting.
 
@@ -3561,7 +3561,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 142. docs(stellar): add a runnable example for Channel.PrepareCommitment
 
-`complexity: low` · 245 points · area `stellar` · `good first issue`
+`complexity: low` · 100 points · area `stellar` · `good first issue`
 
 **What's wrong.** `Channel.PrepareCommitment` is exported from `internal/stellar` at internal/stellar/channel.go:116 (`func (c *Channel) PrepareCommitment(ctx context.Context, amount *big.Int) ([]byte, error)`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It takes a `context.Context` and performs I/O, so a runnable example would need a live Postgres or Soroban endpoint. A compile-only example still documents the call shape and still breaks the build if the signature changes, which is the part worth protecting.
 
@@ -3587,7 +3587,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 143. docs(stellar): add a runnable example for Channel.Refund
 
-`complexity: low` · 245 points · area `stellar` · `good first issue`
+`complexity: low` · 100 points · area `stellar` · `good first issue`
 
 **What's wrong.** `Channel.Refund` is exported from `internal/stellar` at internal/stellar/channel.go:228 (`func (c *Channel) Refund(ctx context.Context, signer *keypair.Full) (string, error)`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It takes a `context.Context` and performs I/O, so a runnable example would need a live Postgres or Soroban endpoint. A compile-only example still documents the call shape and still breaks the build if the signature changes, which is the part worth protecting.
 
@@ -3613,7 +3613,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 144. docs(stellar): add a runnable example for Channel.RefundWaitingPeriod
 
-`complexity: low` · 245 points · area `stellar` · `good first issue`
+`complexity: low` · 100 points · area `stellar` · `good first issue`
 
 **What's wrong.** `Channel.RefundWaitingPeriod` is exported from `internal/stellar` at internal/stellar/channel.go:79 (`func (c *Channel) RefundWaitingPeriod(ctx context.Context) (uint32, error)`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It takes a `context.Context` and performs I/O, so a runnable example would need a live Postgres or Soroban endpoint. A compile-only example still documents the call shape and still breaks the build if the signature changes, which is the part worth protecting.
 
@@ -3639,7 +3639,7 @@ Complexity uses this repository's existing `complexity: low|medium|high` labels 
 
 ## 145. docs(stellar): add a runnable example for Channel.Settle
 
-`complexity: low` · 245 points · area `stellar` · `good first issue`
+`complexity: low` · 100 points · area `stellar` · `good first issue`
 
 **What's wrong.** `Channel.Settle` is exported from `internal/stellar` at internal/stellar/channel.go:185 (`func (c *Channel) Settle(ctx context.Context, signer *keypair.Full, amount *big.Int, sig [64]byte) (string, error)`) and has no example. The repository has **zero** `Example` functions across all 239 exported identifiers, so `go doc` shows signatures and prose but never one executable call. It takes a `context.Context` and performs I/O, so a runnable example would need a live Postgres or Soroban endpoint. A compile-only example still documents the call shape and still breaks the build if the signature changes, which is the part worth protecting.
 

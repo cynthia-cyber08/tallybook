@@ -849,3 +849,89 @@ func TestDecode_AgainstRealOnChainEvent(t *testing.T) {
 		t.Errorf("amount = %s, want non-negative (this is a fee charge)", amount)
 	}
 }
+
+// ExampleScvVoid builds the argument every no-argument contract getter in
+// §4 is invoked with. Void carries no payload, so there is nothing to
+// decode back — the encoded form is the whole value, and asserting its
+// base64 is what pins it.
+func ExampleScvVoid() {
+	value := ScvVoid()
+	encoded, err := MarshalScValBase64(value)
+	if err != nil {
+		log.Fatal(err)
+	}
+	fmt.Println(value.Type)
+	fmt.Println(encoded)
+	// Output:
+	// ScValTypeScvVoid
+	// AAAAAQ==
+}
+
+// ExampleScvU32 encodes a ledger number — the u32 that appears as
+// effective_ledger, period_start, period_end and refund_waiting_period
+// throughout §4 — and reads it back, the round trip every binding does.
+func ExampleScvU32() {
+	value := ScvU32(4590000)
+	decoded, err := DecodeU32(value)
+	if err != nil {
+		log.Fatal(err)
+	}
+	encoded, err := MarshalScValBase64(value)
+	if err != nil {
+		log.Fatal(err)
+	}
+	fmt.Println(decoded)
+	fmt.Println(encoded)
+	// Output:
+	// 4590000
+	// AAAAAwBGCbA=
+}
+
+// ExampleScvU64 encodes the largest value a u64 holds, which is where a
+// signed/unsigned confusion would show up: request_count (§4's anchor) and
+// a statement's seq are both u64, and neither may wrap or go negative on
+// the way to the contract.
+func ExampleScvU64() {
+	value := ScvU64(18446744073709551615)
+	decoded, err := DecodeU64(value)
+	if err != nil {
+		log.Fatal(err)
+	}
+	encoded, err := MarshalScValBase64(value)
+	if err != nil {
+		log.Fatal(err)
+	}
+	fmt.Println(decoded)
+	fmt.Println(encoded)
+	// Output:
+	// 18446744073709551615
+	// AAAABf//////////
+}
+
+// ExampleScvVec builds ScVal::Vec, which §4 uses in two distinct ways: as
+// verify_usage's proof argument (a Vec<BytesN<32>>) and as the one-element
+// wrapper soroban_sdk gives every unit-variant enum, including Protocol.
+// Order is preserved exactly as passed — a reordered proof is a rejected
+// proof.
+func ExampleScvVec() {
+	value := ScvVec([]xdr.ScVal{ScvU32(1), ScvSymbol("MppSession")})
+	items, err := DecodeVec(value)
+	if err != nil {
+		log.Fatal(err)
+	}
+	first, err := DecodeU32(items[0])
+	if err != nil {
+		log.Fatal(err)
+	}
+	second, err := DecodeSymbol(items[1])
+	if err != nil {
+		log.Fatal(err)
+	}
+	fmt.Println(len(items))
+	fmt.Println(first)
+	fmt.Println(second)
+	// Output:
+	// 2
+	// 1
+	// MppSession
+}
