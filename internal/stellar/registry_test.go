@@ -9,9 +9,11 @@ import (
 	"math/big"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 
 	"github.com/stellar/go-stellar-sdk/keypair"
+	"github.com/stellar/go-stellar-sdk/xdr"
 )
 
 const realRegistryContractID = "CB75TTWGP3TLKEDGA2WOLEVCNKLUX6X5KS47GMWGBHUAVES7J55LY25M"
@@ -633,4 +635,201 @@ func ExampleDispute() {
 	// caller fields match: true
 	// after opening: openedLedger=4612540
 	// unresolved: credited 0
+}
+
+// TestDecodeDispute covers every branch of decodeDispute (#471): the happy
+// path with the optional fields both absent and present, and every error
+// return — a non-map value, each missing field, and each field present with
+// the wrong type.
+//
+// The two optional fields are the interesting part. `resolution_hash` and
+// `resolved_ledger` are void on an open dispute and set on a resolved one, so
+// each has three distinct outcomes (void, valid, malformed) rather than two,
+// and a decoder that treated void as malformed would reject every open
+// dispute the contract has.
+func TestDecodeDispute(t *testing.T) {
+	kp, err := keypair.Random()
+	if err != nil {
+		t.Fatalf("keypair.Random: %v", err)
+	}
+	consumer := kp.Address()
+	consumerVal, err := ScvAddress(consumer)
+	if err != nil {
+		t.Fatalf("ScvAddress: %v", err)
+	}
+	credited, err := ScvI128(big.NewInt(1234))
+	if err != nil {
+		t.Fatalf("ScvI128: %v", err)
+	}
+	reason := [32]byte{1, 2, 3}
+	resolution := [32]byte{9, 9, 9}
+
+	// full is every field a resolved dispute carries; each case below starts
+	// from it and changes exactly one thing, so a failure names one field.
+	full := func(overrides map[string]xdr.ScVal, drop ...string) xdr.ScVal {
+		fields := map[string]xdr.ScVal{
+			"amount_credited": credited,
+			"consumer":        consumerVal,
+			"opened_ledger":   ScvU32(100),
+			"reason_hash":     ScvBytes(reason[:]),
+			"resolution_hash": ScvVoid(),
+			"resolved_ledger": ScvVoid(),
+		}
+		for k, v := range overrides {
+			fields[k] = v
+		}
+		for _, k := range drop {
+			delete(fields, k)
+		}
+		// Soroban maps are key-sorted; build in a fixed order so the encoding
+		// is deterministic across runs.
+		keys := []string{
+			"amount_credited", "consumer", "opened_ledger",
+			"reason_hash", "resolution_hash", "resolved_ledger",
+		}
+		entries := make([]xdr.ScMapEntry, 0, len(fields))
+		for _, k := range keys {
+			if v, ok := fields[k]; ok {
+				entries = append(entries, MapEntry(k, v))
+			}
+		}
+		return ScvMap(entries)
+	}
+
+	t.Run("an open dispute decodes with both optionals absent", func(t *testing.T) {
+		got, err := decodeDispute(full(nil))
+		if err != nil {
+			t.Fatalf("decodeDispute: %v", err)
+		}
+		if got.Consumer != consumer {
+			t.Errorf("consumer = %q, want %q", got.Consumer, consumer)
+		}
+		if got.AmountCredited.Cmp(big.NewInt(1234)) != 0 {
+			t.Errorf("amount_credited = %s, want 1234", got.AmountCredited)
+		}
+		if got.OpenedLedger != 100 {
+			t.Errorf("opened_ledger = %d, want 100", got.OpenedLedger)
+		}
+		if got.ReasonHash != reason {
+			t.Errorf("reason_hash = %x, want %x", got.ReasonHash, reason)
+		}
+		// Void means "not resolved", which must be nil rather than a zero
+		// hash — a caller cannot tell a zero hash from an absent one.
+		if got.ResolutionHash != nil {
+			t.Errorf("resolution_hash = %x, want nil for an open dispute", *got.ResolutionHash)
+		}
+		if got.ResolvedLedger != nil {
+			t.Errorf("resolved_ledger = %d, want nil for an open dispute", *got.ResolvedLedger)
+		}
+	})
+
+	t.Run("a resolved dispute decodes with both optionals present", func(t *testing.T) {
+		got, err := decodeDispute(full(map[string]xdr.ScVal{
+			"resolution_hash": ScvBytes(resolution[:]),
+			"resolved_ledger": ScvU32(250),
+		}))
+		if err != nil {
+			t.Fatalf("decodeDispute: %v", err)
+		}
+		if got.ResolutionHash == nil || *got.ResolutionHash != resolution {
+			t.Errorf("resolution_hash = %v, want %x", got.ResolutionHash, resolution)
+		}
+		if got.ResolvedLedger == nil || *got.ResolvedLedger != 250 {
+			t.Errorf("resolved_ledger = %v, want 250", got.ResolvedLedger)
+		}
+	})
+
+	errorCases := []struct {
+		name    string
+		value   xdr.ScVal
+		wantErr string
+	}{
+		{
+			name:    "not a map",
+			value:   ScvU32(1),
+			wantErr: "decode Dispute",
+		},
+		{
+			name:    "missing amount_credited",
+			value:   full(nil, "amount_credited"),
+			wantErr: `missing field "amount_credited"`,
+		},
+		{
+			name:    "amount_credited is not an i128",
+			value:   full(map[string]xdr.ScVal{"amount_credited": ScvU32(1)}),
+			wantErr: "field amount_credited",
+		},
+		{
+			name:    "missing consumer",
+			value:   full(nil, "consumer"),
+			wantErr: `missing field "consumer"`,
+		},
+		{
+			name:    "consumer is not an address",
+			value:   full(map[string]xdr.ScVal{"consumer": ScvU32(1)}),
+			wantErr: "field consumer",
+		},
+		{
+			name:    "missing opened_ledger",
+			value:   full(nil, "opened_ledger"),
+			wantErr: `missing field "opened_ledger"`,
+		},
+		{
+			name:    "opened_ledger is not a u32",
+			value:   full(map[string]xdr.ScVal{"opened_ledger": ScvString("nope")}),
+			wantErr: "field opened_ledger",
+		},
+		{
+			name:    "missing reason_hash",
+			value:   full(nil, "reason_hash"),
+			wantErr: `missing field "reason_hash"`,
+		},
+		{
+			name:    "reason_hash is not bytes",
+			value:   full(map[string]xdr.ScVal{"reason_hash": ScvU32(1)}),
+			wantErr: "field reason_hash",
+		},
+		{
+			// Right type, wrong length — the branch decodeBytes32 exists for.
+			name:    "reason_hash is the wrong length",
+			value:   full(map[string]xdr.ScVal{"reason_hash": ScvBytes([]byte{1, 2, 3})}),
+			wantErr: "field reason_hash",
+		},
+		{
+			name:    "missing resolution_hash",
+			value:   full(nil, "resolution_hash"),
+			wantErr: `missing field "resolution_hash"`,
+		},
+		{
+			// Present and non-void, so it is decoded — and malformed.
+			name:    "resolution_hash is present but the wrong length",
+			value:   full(map[string]xdr.ScVal{"resolution_hash": ScvBytes([]byte{1})}),
+			wantErr: "field resolution_hash",
+		},
+		{
+			name:    "missing resolved_ledger",
+			value:   full(nil, "resolved_ledger"),
+			wantErr: `missing field "resolved_ledger"`,
+		},
+		{
+			name:    "resolved_ledger is present but not a u32",
+			value:   full(map[string]xdr.ScVal{"resolved_ledger": ScvString("soon")}),
+			wantErr: "field resolved_ledger",
+		},
+	}
+
+	for _, tt := range errorCases {
+		t.Run(tt.name, func(t *testing.T) {
+			got, err := decodeDispute(tt.value)
+			if err == nil {
+				t.Fatalf("decodeDispute = %+v, want error %q", got, tt.wantErr)
+			}
+			if !strings.Contains(err.Error(), tt.wantErr) {
+				t.Fatalf("error = %q, want it to contain %q", err, tt.wantErr)
+			}
+			if got != nil {
+				t.Errorf("dispute = %+v on error, want nil", got)
+			}
+		})
+	}
 }
